@@ -135,6 +135,16 @@ The presets are data: `presets/polyfold.json` → `tools/gen_presets.py` →
 | Program | Sound |
 |---|---|
 | Default | clean dry |
+| Deep Sub Envelope | −2/−1 sub, resonant low-pass |
+| Frozen Fifths | +5th and +2, dry blend |
+| Heavenly Fifths | +5th with +1/+2 |
+| Octa Gone | sub and upper octaves, filter |
+| Octave Drive | −1/+5/+1, filter open |
+| Organ Swell | slow attack, −1/+5/+1/+2 |
+| Shimmering Bliss | upper octaves, long attack, detune |
+| Synth Express | all voices, envelope filter |
+| Upper Octave Vibrato | +1/+2 with detune |
+| Pitch Bender | −1 warp/freeze preset |
 | 12-String | dry + octave with detune and spread |
 | 18-String | dry + octave + double octave, detune/spread |
 | Sub Bass | −1 with a little −2, low-pass |
@@ -149,12 +159,20 @@ The presets are data: `presets/polyfold.json` → `tools/gen_presets.py` →
 | Hi/Low Split | dry/sub left, +1 right, spread |
 | Focus Bends | Focus + WRP on +1/+2 |
 
-The official EHX POG3 preset pack (145 presets by EHX, Bill Ruppert, Tom
-Burda and the EHX engineers) is a research asset; its `.preset` files are
-116 bytes (24-byte name, 16-byte header, three 20-value snapshots stored as
-2× the 7-bit CC value). Converting a curated subset is a follow-up task; the
-format's field order still needs confirming against EHXport (a managed .NET
-app). No artist settings are invented here.
+The ten **converted factory presets** (Deep Sub Envelope … Pitch Bender)
+come from the official EHX POG3 factory preset pack (2024-07-30). Its
+`.preset` files are 116 bytes: a 24-byte name, a 16-byte header and three
+20-value snapshots stored as 2× the 7-bit value. The first block is the
+current state, ordered `[master, input, 6 pans, Q, ENV, spread, 6 levels,
+attack, filter, detune]` — the same order as the manual's MIDI CC list
+(CC7/9, 102–107, 108–110, 111–116, 117–119). The conversion maps values to
+our 0–10 controls as `v/127×10`; the pack stores the envelope depth as
+0 = off and 0–127 = positive depth, so ENV becomes 0…+5. The names are ours
+(the originals include other makers' trademarks); the values are EHX's and
+are credited here. The remaining pro-pack presets (145 in total) will be
+converted the same way once the 16-byte header (dry buttons, focus, filter
+mode, expression) is confirmed against the EHXport app. No artist settings
+are invented.
 
 ## Building
 
