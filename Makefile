@@ -37,7 +37,7 @@ WITH_LV2 := $(if $(filter lv2 lv2_sep,$(TARGETS)),true,false)
 
 TTL_GEN := dpf/utils/lv2_ttl_generator
 
-.PHONY: screenshot all plugin ttl presets modgui brand install install-all test test-clap test-ui test-modgui test-all clean distclean
+.PHONY: screenshot all plugin ttl presets modgui brand install install-all test test-clap test-ui test-modgui test-all cpu clean distclean
 
 all: ttl
 
@@ -138,6 +138,12 @@ test-modgui: build/render_modgui modgui
 	  focus=0:0:1 filter_mode=0:0:2 led=on
 
 test-all: test test-clap test-ui test-modgui
+
+cpu:
+	mkdir -p build
+	$(CXX) -O3 -ffast-math -std=c++11 -Iplugins/Polyfold -o build/polyfold_cpu \
+	  tests/polyfold_cpu.cpp plugins/Polyfold/PolyfoldEngine.cpp plugins/Polyfold/PitchSplicer.cpp
+	build/polyfold_cpu
 
 clean:
 	$(MAKE) -C plugins/Polyfold clean

@@ -185,6 +185,12 @@ dry level and centre, hard pans, sample-exact bypass, the reported latency,
 silence, the low-pass, the attack swell, freeze sustain/release, the warp
 and filter expression mappings, the 50/150 ms spread delay and a MIDI CC.
 
+`make cpu` runs the core alone: **≈2.2 % of one x86-64 core** with all five
+voices and the effects active (60 s of 48 kHz audio in 128-sample-equivalent
+work; measured on the development host). On a Pi 4 that is roughly 10–15 %
+of one core **[estimate]**; the five correlation searches dominate, so
+`QUALITY` 20 ms is cheaper than 60 ms.
+
 ## Deviations and estimates
 
 - **The original algorithms are proprietary.** EHX does not publish the POG
