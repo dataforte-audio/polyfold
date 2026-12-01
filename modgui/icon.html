@@ -1,0 +1,44 @@
+<div class="mod-pedal pf-pedal">
+    <div mod-role="drag-handle" class="mod-drag-handle"></div>
+    <div class="pf-ctl pf-dry" mod-role="input-control-port" mod-port-symbol="dry" mod-widget="film"></div>
+    <div class="pf-ctl pf-sub2" mod-role="input-control-port" mod-port-symbol="sub2" mod-widget="film"></div>
+    <div class="pf-ctl pf-sub1" mod-role="input-control-port" mod-port-symbol="sub1" mod-widget="film"></div>
+    <div class="pf-ctl pf-fifth" mod-role="input-control-port" mod-port-symbol="fifth" mod-widget="film"></div>
+    <div class="pf-ctl pf-oct1" mod-role="input-control-port" mod-port-symbol="oct1" mod-widget="film"></div>
+    <div class="pf-ctl pf-oct2" mod-role="input-control-port" mod-port-symbol="oct2" mod-widget="film"></div>
+    <div class="pf-ctl pf-dry_pan" mod-role="input-control-port" mod-port-symbol="dry_pan" mod-widget="film"></div>
+    <div class="pf-ctl pf-sub2_pan" mod-role="input-control-port" mod-port-symbol="sub2_pan" mod-widget="film"></div>
+    <div class="pf-ctl pf-sub1_pan" mod-role="input-control-port" mod-port-symbol="sub1_pan" mod-widget="film"></div>
+    <div class="pf-ctl pf-fifth_pan" mod-role="input-control-port" mod-port-symbol="fifth_pan" mod-widget="film"></div>
+    <div class="pf-ctl pf-oct1_pan" mod-role="input-control-port" mod-port-symbol="oct1_pan" mod-widget="film"></div>
+    <div class="pf-ctl pf-oct2_pan" mod-role="input-control-port" mod-port-symbol="oct2_pan" mod-widget="film"></div>
+    <div class="pf-ctl pf-input" mod-role="input-control-port" mod-port-symbol="input" mod-widget="film"></div>
+    <div class="pf-ctl pf-master" mod-role="input-control-port" mod-port-symbol="master" mod-widget="film"></div>
+    <div class="pf-ctl pf-attack" mod-role="input-control-port" mod-port-symbol="attack" mod-widget="film"></div>
+    <div class="pf-ctl pf-filter" mod-role="input-control-port" mod-port-symbol="filter" mod-widget="film"></div>
+    <div class="pf-ctl pf-detune" mod-role="input-control-port" mod-port-symbol="detune" mod-widget="film"></div>
+    <div class="pf-ctl pf-q" mod-role="input-control-port" mod-port-symbol="q" mod-widget="film"></div>
+    <div class="pf-ctl pf-env" mod-role="input-control-port" mod-port-symbol="env" mod-widget="film"></div>
+    <div class="pf-ctl pf-spread" mod-role="input-control-port" mod-port-symbol="spread" mod-widget="film"></div>
+    <div class="pf-ctl pf-dry_attack" mod-role="input-control-port" mod-port-symbol="dry_attack" mod-widget="film"></div>
+    <div class="pf-ctl pf-dry_filter" mod-role="input-control-port" mod-port-symbol="dry_filter" mod-widget="film"></div>
+    <div class="pf-ctl pf-dry_detune" mod-role="input-control-port" mod-port-symbol="dry_detune" mod-widget="film"></div>
+    <div class="pf-ctl pf-focus" mod-role="input-control-port" mod-port-symbol="focus" mod-widget="film"></div>
+    <div class="pf-ctl pf-filter_mode" mod-role="input-control-port" mod-port-symbol="filter_mode" mod-widget="film"></div>
+    <div class="pf-led mod-light" mod-role="bypass-light"></div>
+    <div class="pf-foot mod-footswitch" mod-role="bypass"></div>
+    <div class="mod-pedal-input">
+        {{#effect.ports.audio.input}}
+        <div class="mod-input mod-input-disconnected" title="{{name}}" mod-role="input-audio-port" mod-port-symbol="{{symbol}}">
+            <div class="mod-pedal-input-image"></div>
+        </div>
+        {{/effect.ports.audio.input}}
+    </div>
+    <div class="mod-pedal-output">
+        {{#effect.ports.audio.output}}
+        <div class="mod-output mod-output-disconnected" title="{{name}}" mod-role="output-audio-port" mod-port-symbol="{{symbol}}">
+            <div class="mod-pedal-output-image"></div>
+        </div>
+        {{/effect.ports.audio.output}}
+    </div>
+</div>
