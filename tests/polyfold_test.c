@@ -385,6 +385,23 @@ int main(int argc, char **argv)
            warped, straight);
   check(warped > 0.05 && warped > 2.0 * straight, msg);
 
+  /* ---- focus gates warp on +1 ---- */
+  defaults();
+  ctrl[P_DRY] = 0.0f;
+  ctrl[P_OCT1] = 10.0f;
+  ctrl[P_FOCUS] = 0.0f;
+  ctrl[P_EXP_ON] = 1.0f;
+  ctrl[P_EXP_MODE] = EXP_WRP;
+  ctrl[P_EXP_VALUE] = 0.5f;
+  ctrl[P_EXP_HEEL] = 0.0f;
+  ctrl[P_EXP_TOE] = 1.0f;
+  render_sine(h, 440.0, 0.3, 1.5);
+  double nofocusWarp = goertzel_block(1244.5);
+  double nofocusHome = goertzel_block(880.0);
+  snprintf(msg, sizeof msg, "focus off keeps +1 unwarped (%.3f vs %.3f)",
+           nofocusWarp, nofocusHome);
+  check(nofocusHome > 0.05 && nofocusHome > 3.0 * nofocusWarp, msg);
+
   /* ---- expression filter ---- */
   defaults();
   ctrl[P_DRY] = 10.0f;
@@ -402,6 +419,25 @@ int main(int argc, char **argv)
   snprintf(msg, sizeof msg, "filter expression opens the cutoff (%.3f -> %.3f)",
            closed, opened);
   check(opened > 4.0 * closed, msg);
+
+  /* ---- freeze + gliss ---- */
+  defaults();
+  ctrl[P_DRY] = 0.0f;
+  ctrl[P_OCT1] = 10.0f;
+  ctrl[P_EXP_ON] = 1.0f;
+  ctrl[P_EXP_MODE] = EXP_FRG;
+  ctrl[P_EXP_VALUE] = 0.5f;
+  ctrl[P_EXP_HEEL] = 0.0f;
+  ctrl[P_EXP_TOE] = 1.0f;
+  render_sine(h, 440.0, 0.3, 1.5);
+  render_silence(h, 0.4);
+  const double g = pow(0.5, 0.6);
+  const double glissHz = 880.0 * pow(2.0, g);
+  double frozenGliss = goertzel_block(glissHz);
+  double frozenHome = goertzel_block(880.0);
+  snprintf(msg, sizeof msg, "freeze gliss rate ~%.2f (%.3f at %.0f Hz vs %.3f at 880)",
+           pow(2.0, g), frozenGliss, glissHz, frozenHome);
+  check(frozenGliss > 0.03 && frozenGliss > 2.0 * frozenHome, msg);
 
   /* ---- spread ---- */
   defaults();

@@ -151,9 +151,9 @@ The presets are data: `presets/polyfold.json` → `tools/gen_presets.py` →
 | Drawbar Organ | −2/−1/+5/+1 through a slow attack and detune |
 | Cathedral | attack swell, fifth and upper octaves, spread |
 | Synth Lead | −1/+1/+2 with a resonant envelope filter |
-| Q-Tron Bass | −1, low-pass with a strong envelope |
+| Envelope Bass | −1, low-pass with a strong envelope |
 | Freeze Pad | FRG, attack, detune and spread |
-| Whammy | Focus + WRP on +1 |
+| Bend Up | Focus + WRP on +1 |
 | Slow Swell | attack, octave, detune |
 | Fifths | +5th panned right |
 | Hi/Low Split | dry/sub left, +1 right, spread |

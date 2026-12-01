@@ -970,7 +970,7 @@
       }
     },
     {
-      "name": "Q-Tron Bass",
+      "name": "Envelope Bass",
       "values": {
         "dry": 3,
         "sub2": 0.0,
@@ -1054,7 +1054,7 @@
       }
     },
     {
-      "name": "Whammy",
+      "name": "Bend Up",
       "values": {
         "dry": 5,
         "sub2": 0.0,
