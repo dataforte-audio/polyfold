@@ -9,6 +9,7 @@
  *   selector       click cycles LP/BP/HP
  *   buttons        click toggles
  *   footswitch     click toggles bypass
+ *   screen ◀ ▶     previous/next preset (wheel over the screen also steps)
  *
  * Copyright (C) 2026 Dataforte
  * SPDX-License-Identifier: GPL-2.0-or-later
@@ -54,7 +55,14 @@ protected:
     {
         if (index < static_cast<uint32_t>(pf_art::P_COUNT)) {
             fState.value[index] = value;
-            fProgramIndex = -1;   // edited: the values decide the name
+            // A host echoing the values we just wrote (or restoring the same
+            // program) must not turn the name into MANUAL; a value from a
+            // different program invalidates the slot.
+            if (fProgramIndex >= 0 && index < static_cast<uint32_t>(kParamBypass)) {
+                const float v = preset_data::kEntries[fProgramIndex].value[index];
+                if (std::fabs(value - v) > 1.0e-4f * std::max(1.0f, std::fabs(v)))
+                    fProgramIndex = -1;
+            }
             updatePresetName();
             repaint();
         }
@@ -85,7 +93,7 @@ protected:
         cairo_save(cr);
         cairo_translate(cr, fOffX, fOffY);
         cairo_scale(cr, fScale, fScale);
-        pf_art::draw(cr, fState);
+        pf_art::draw(cr, fState, 3, true);
         cairo_restore(cr);
     }
 
@@ -101,6 +109,17 @@ protected:
                 return true;
             }
             return false;
+        }
+
+        double dx = 0.0, dy = 0.0;
+        designPoint(ev.pos.getX(), ev.pos.getY(), dx, dy);
+        if (inKey(pf_art::KEY_PREV_X, dx, dy)) {
+            stepPreset(-1);
+            return true;
+        }
+        if (inKey(pf_art::KEY_NEXT_X, dx, dy)) {
+            stepPreset(1);
+            return true;
         }
 
         const pf_art::Control* c = hit(ev.pos.getX(), ev.pos.getY());
@@ -151,8 +170,18 @@ protected:
     bool onScroll(const ScrollEvent& ev) override
     {
         const pf_art::Control* c = hit(ev.pos.getX(), ev.pos.getY());
-        if (c == nullptr || (c->kind != pf_art::kKnob && c->kind != pf_art::kSlider &&
-                             c->kind != pf_art::kSelector))
+        if (c == nullptr) {
+            double dx = 0.0, dy = 0.0;
+            designPoint(ev.pos.getX(), ev.pos.getY(), dx, dy);
+            if (dx >= pf_art::DISPLAY_X && dx <= pf_art::DISPLAY_X + pf_art::DISPLAY_W &&
+                dy >= pf_art::DISPLAY_Y && dy <= pf_art::DISPLAY_Y + pf_art::DISPLAY_H) {
+                stepPreset(ev.delta.getY() > 0 ? -1 : 1);
+                return true;
+            }
+            return false;
+        }
+        if (c->kind != pf_art::kKnob && c->kind != pf_art::kSlider &&
+            c->kind != pf_art::kSelector)
             return false;
         const double step = (c->kind == pf_art::kSelector)
                                 ? 1.0
@@ -170,22 +199,65 @@ private:
     double fDragY = 0.0;
     double fDragValue = 0.0;
     int fProgramIndex = -1;
+    int fPresetCursor = 0;
     int fLastClickParam = -1;
     uint fLastClickTime = 0;
 
     // The display names the preset the controls currently match (see
     // ProgramName.hpp); once a control is moved nothing matches and the
     // display reads MANUAL.
+    static bool inKey(const double cx, const double x, const double y)
+    {
+        return std::abs(x - cx) <= pf_art::KEY_W * 0.5 &&
+               std::abs(y - pf_art::KEY_Y) <= pf_art::KEY_H * 0.5;
+    }
+
+    void designPoint(const double px, const double py, double& x, double& y)
+    {
+        updateTransform();
+        x = (px - fOffX) / fScale;
+        y = (py - fOffY) / fScale;
+    }
+
+    // Apply a preset from the table: every parameter (including the hidden
+    // expression heel/toe snapshots and the menu values that have no face
+    // control) is written to the host, so switching here is the same as
+    // selecting the program in the host.
+    void applyPreset(const int index)
+    {
+        const int n = static_cast<int>(preset_data::kCount);
+        if (n <= 0)
+            return;
+        const int p = (index % n + n) % n;
+        const float* v = preset_data::kEntries[p].value;
+        for (uint32_t i = 0; i < static_cast<uint32_t>(kParamBypass); ++i) {
+            fState.value[i] = v[i];
+            setParameterValue(i, v[i]);
+        }
+        fProgramIndex = p;
+        fPresetCursor = p;
+        updatePresetName();
+        repaint();
+    }
+
+    void stepPreset(const int delta)
+    {
+        applyPreset(fPresetCursor + delta);
+    }
+
     void updatePresetName()
     {
         if (fProgramIndex >= 0) {
             // the host selected this program; keep its name even when another
             // entry has the same values (the converted pack has a few)
             fState.preset = preset_data::kEntries[fProgramIndex].name;
+            fPresetCursor = fProgramIndex;
             return;
         }
         const int p = pf_preset::match(fState.value);
         fState.preset = p >= 0 ? preset_data::kEntries[p].name : nullptr;
+        if (p >= 0)
+            fPresetCursor = p;
     }
 
     void updateTransform()

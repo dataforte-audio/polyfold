@@ -98,6 +98,11 @@ constexpr double KNOB_R = 12.5, KNOB_BOX = 42.5, KNOB_DX = 21.25;
 // left-hand block: display, master/focus, effect LED, footswitch
 constexpr double DISPLAY_X = 50.0, DISPLAY_Y = 55.0;
 constexpr double DISPLAY_W = 250.0, DISPLAY_H = 110.0;
+// preset soft keys, top right inside the screen (drawn by the desktop UI
+// and by the previews; the modgui background leaves the screen static)
+constexpr double KEY_Y = 73.0;
+constexpr double KEY_W = 24.0, KEY_H = 22.0;
+constexpr double KEY_PREV_X = 256.0, KEY_NEXT_X = 286.0;
 constexpr double MASTER_X = 100.0, MASTER_Y = 210.0, MASTER_R = 28.0;
 constexpr double MASTER_BOX = 70.0;
 constexpr double FOCUS_X = 230.0, FOCUS_Y = 210.0;
@@ -447,6 +452,34 @@ inline void draw_display(cairo_t* cr, const State& st)
     pf_brand::draw(cr, W - 100.0, 54.0, 12.0);
 }
 
+inline void draw_preset_keys(cairo_t* cr)
+{
+    const double xs[2] = { KEY_PREV_X, KEY_NEXT_X };
+    for (int k = 0; k < 2; ++k) {
+        set(cr, kBlack, 0.55);
+        rounded_rect(cr, xs[k] - KEY_W * 0.5, KEY_Y - KEY_H * 0.5, KEY_W, KEY_H, 4.0);
+        cairo_fill(cr);
+        set(cr, kScreenDim, 0.9);
+        cairo_set_line_width(cr, 1.0);
+        rounded_rect(cr, xs[k] - KEY_W * 0.5, KEY_Y - KEY_H * 0.5, KEY_W, KEY_H, 4.0);
+        cairo_stroke(cr);
+
+        set(cr, kScreenInk, 0.95);
+        cairo_new_path(cr);
+        if (k == 1) {
+            cairo_move_to(cr, xs[k] - 3.5, KEY_Y - 6.0);
+            cairo_line_to(cr, xs[k] + 4.5, KEY_Y);
+            cairo_line_to(cr, xs[k] - 3.5, KEY_Y + 6.0);
+        } else {
+            cairo_move_to(cr, xs[k] + 3.5, KEY_Y - 6.0);
+            cairo_line_to(cr, xs[k] - 4.5, KEY_Y);
+            cairo_line_to(cr, xs[k] + 3.5, KEY_Y + 6.0);
+        }
+        cairo_close_path(cr);
+        cairo_fill(cr);
+    }
+}
+
 inline void draw_labels(cairo_t* cr)
 {
     static const char* names[6] = { "DRY", "-2 OCT", "-1 OCT", "+5TH", "+1 OCT", "+2 OCT" };
@@ -558,12 +591,15 @@ inline void draw_controls(cairo_t* cr, const State& st)
     led(cr, LED_X, LED_Y, 7.0, st.value[P_BYPASS] < 0.5f);
 }
 
-inline void draw(cairo_t* cr, const State& st, unsigned layers = 3)
+inline void draw(cairo_t* cr, const State& st, unsigned layers = 3, bool presetKeys = false)
 {
     if (layers & 1u)
         draw_body(cr, st);
-    if (layers & 2u)
+    if (layers & 2u) {
         draw_controls(cr, st);
+        if (presetKeys)
+            draw_preset_keys(cr);
+    }
 }
 
 } // namespace pf_art

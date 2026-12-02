@@ -5,6 +5,7 @@
  *   render_modgui <outdir>        modgui images, icon.html, stylesheet.css
  *                                 and modgui.ttl
  *   render_modgui --preview <file> [scale [v0 v1 ...]]
+ *   render_modgui --ui-preview <file> [scale]   (with the UI's preset keys)
  *
  * Copyright (C) 2026 Dataforte
  * SPDX-License-Identifier: GPL-2.0-or-later
@@ -211,11 +212,12 @@ static cairo_surface_t* surface(double w, double h, double scale, cairo_t** cr)
     return s;
 }
 
-static bool pedal(const std::string& path, unsigned layers, double scale, const State& st)
+static bool pedal(const std::string& path, unsigned layers, double scale, const State& st,
+                  bool presetKeys = false)
 {
     cairo_t* cr;
     cairo_surface_t* s = surface(W, H, scale, &cr);
-    draw(cr, st, layers);
+    draw(cr, st, layers, presetKeys);
     cairo_destroy(cr);
     const bool ok = save(s, path);
     cairo_surface_destroy(s);
@@ -242,6 +244,10 @@ static bool strip(const std::string& path, int frames, double boxW, double boxH,
 
 int main(int argc, char** argv)
 {
+    if (argc >= 3 && std::string(argv[1]) == "--ui-preview") {
+        const double scale = argc >= 4 ? std::atof(argv[3]) : 1.0;
+        return pedal(argv[2], 3, scale, defaultState(), true) ? 0 : 1;
+    }
     if (argc >= 3 && std::string(argv[1]) == "--preview") {
         const double scale = argc >= 4 ? std::atof(argv[3]) : 1.0;
         State st = defaultState();

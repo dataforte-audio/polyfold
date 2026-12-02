@@ -85,7 +85,7 @@ modgui: build/render_modgui
 	build/render_modgui modgui
 
 screenshot: build/render_modgui
-	build/render_modgui --preview screenshot.png 1.5
+	build/render_modgui --ui-preview screenshot.png 1.5
 
 install: ttl
 	mkdir -p "$(DESTDIR)$(INSTALL_DIR)"
@@ -129,6 +129,10 @@ test-ui: ttl
 	  click:180,400 expect:82=0 \
 	  click:180,400 expect:82=1 \
 	  dclick:100,210 expect:18=5 \
+	  click:286,73 expect:5=5 expect:8=2 \
+	  click:256,73 expect:5=10 expect:8=0 \
+	  wheel:175,100,-1 expect:5=5 \
+	  wheel:175,100,1 expect:5=10 \
 	  program:0,1 shot:build/ui-shots/preset.png \
 	  resize:1008x464 size:1008x464 shot:build/ui-shots/1008x464.png \
 	  resize:630x290 shot:build/ui-shots/630x290-letterbox.png

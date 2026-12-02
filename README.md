@@ -285,8 +285,8 @@ The pedal face is drawn with cairo in `plugins/Polyfold/Artwork.hpp` and
 shared by the plugin UI and the modgui renderer. The UI scales and
 letterboxes the face, keeps the aspect ratio, supports HiDPI and is
 resizable from 0.5×; sliders and knobs drag (Shift = fine), the wheel steps,
-double-click resets, the selector cycles, the buttons toggle and the
-footswitch bypasses. Linux hosts use `ui:X11UI`; Wayland works through
+double-click resets, the selector cycles, the buttons toggle, the screen's
+soft keys step presets (see Display) and the footswitch bypasses. Linux hosts use `ui:X11UI`; Wayland works through
 XWayland (LV2 has no Wayland UI type).
 
 ### Display
@@ -301,6 +301,17 @@ the LV2 UI programs interface keeps the name its slot has, even where two
 entries share the same values (the converted pack contains a few such
 pairs). The modgui's screen is a static image, so it always shows the
 default preset name.
+
+Two soft keys at the top right of the screen step through the presets —
+`◀` previous, `▶` next, wrapping at the ends; the mouse wheel over the
+screen does the same. A step writes **every** parameter through the host,
+including the menu values and the hidden expression heel/toe snapshots
+that have no face control, so the sound matches a host program load
+exactly. The host's own program slot is not changed (LV2 has no
+"select program" call from the UI), but the parameters are saved with the
+session as usual. The keys belong to the desktop UI — the modgui screen is
+a static image and mod-ui has its own preset browser — so `screenshot.png`
+shows them while `modgui/pedal.png` does not.
 
 The modgui is generated from the same drawing code (`make modgui`): film
 strips for the ten sliders, the ten knobs, the four DRY/FOCUS buttons, the
