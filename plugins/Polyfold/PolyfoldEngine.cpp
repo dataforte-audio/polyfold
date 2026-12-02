@@ -29,6 +29,18 @@ constexpr int kNumVoices = 5;
 constexpr float kPi = polyfold::kPi;
 constexpr float kBaseSemitones[kNumVoices] = { -24.0f, -12.0f, 7.0f, 12.0f, 24.0f };
 
+// The twenty controls a POG3 Crossfade (XFD) snapshot contains, in the
+// pack's snapshot order (which is also the hidden-parameter order).
+constexpr int kXfdMainParam[20] = {
+    kParamMaster,
+    kParamDryPan, kParamSub2Pan, kParamSub1Pan,
+    kParamFifthPan, kParamOct1Pan, kParamOct2Pan,
+    kParamQ, kParamEnv, kParamSpread, kParamInput,
+    kParamDry, kParamSub2, kParamSub1, kParamFifth, kParamOct1, kParamOct2,
+    kParamAttack, kParamFilter, kParamDetune,
+};
+constexpr int kExpXFD = 5;
+
 enum VoiceIndex { kSub2 = 0, kSub1, kFifth, kOct1, kOct2 };
 
 inline float clampf(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
@@ -269,23 +281,6 @@ struct PolyfoldEngine::Impl
         levelCoef = 1.0f - std::exp(-1.0f / (0.005f * static_cast<float>(sr)));
         dcCoef = 1.0f - std::exp(-2.0f * kPi * 5.0f / static_cast<float>(sr));
 
-        const float inGain = polyfold::inputGain(p[kParamInput]);
-        const float master = polyfold::masterGain(p[kParamMaster]);
-        smInput += (inGain - smInput) * blockCoef;
-        smMaster += (master - smMaster) * blockCoef;
-        smLeft += ((p[kParamLeftOut] > 0.5f ? 1.0f : 0.0f) - smLeft) * blockCoef;
-        smRight += ((p[kParamRightOut] > 0.5f ? 1.0f : 0.0f) - smRight) * blockCoef;
-
-        for (int v = 0; v < kNumVoices; ++v)
-        {
-            const float lvl = polyfold::levelGain(p[kParamSub2 + v]);
-            const float pan = polyfold::panPosition(p[kParamSub2Pan + v]);
-            smLevel[static_cast<size_t>(v)] += (lvl - smLevel[static_cast<size_t>(v)]) * blockCoef;
-            smPan[static_cast<size_t>(v)] += (pan - smPan[static_cast<size_t>(v)]) * blockCoef;
-        }
-        smDryLevel += (polyfold::levelGain(p[kParamDry]) - smDryLevel) * blockCoef;
-        smDryPan += (polyfold::panPosition(p[kParamDryPan]) - smDryPan) * blockCoef;
-
         // expression value (reverse before use)
         const bool expOn = p[kParamExpOn] > 0.5f;
         float e = p[kParamExpValue];
@@ -296,21 +291,55 @@ struct PolyfoldEngine::Impl
         const float heel = p[kParamExpHeel];
         const float toe = p[kParamExpToe];
 
+        // XFD: morph the twenty main controls between the stored heel and
+        // toe snapshots.  With the EXP button off the live values are used.
+        auto mainValue = [&](const int idx) -> float {
+            if (!expOn || expMode != kExpXFD)
+                return p[idx];
+            for (int k = 0; k < 20; ++k)
+            {
+                if (kXfdMainParam[k] == idx)
+                {
+                    const float h = p[kParamXfdHeelMaster + k];
+                    const float t = p[kParamXfdToeMaster + k];
+                    return h + (t - h) * e;
+                }
+            }
+            return p[idx];
+        };
+
+        const float inGain = polyfold::inputGain(mainValue(kParamInput));
+        const float master = polyfold::masterGain(mainValue(kParamMaster));
+        smInput += (inGain - smInput) * blockCoef;
+        smMaster += (master - smMaster) * blockCoef;
+        smLeft += ((p[kParamLeftOut] > 0.5f ? 1.0f : 0.0f) - smLeft) * blockCoef;
+        smRight += ((p[kParamRightOut] > 0.5f ? 1.0f : 0.0f) - smRight) * blockCoef;
+
+        for (int v = 0; v < kNumVoices; ++v)
+        {
+            const float lvl = polyfold::levelGain(mainValue(kParamSub2 + v));
+            const float pan = polyfold::panPosition(mainValue(kParamSub2Pan + v));
+            smLevel[static_cast<size_t>(v)] += (lvl - smLevel[static_cast<size_t>(v)]) * blockCoef;
+            smPan[static_cast<size_t>(v)] += (pan - smPan[static_cast<size_t>(v)]) * blockCoef;
+        }
+        smDryLevel += (polyfold::levelGain(mainValue(kParamDry)) - smDryLevel) * blockCoef;
+        smDryPan += (polyfold::panPosition(mainValue(kParamDryPan)) - smDryPan) * blockCoef;
+
         // filter cutoff: the FIL expression replaces the slider
-        float cutoffPos = p[kParamFilter];
+        float cutoffPos = mainValue(kParamFilter);
         if (expOn && expMode == 2)
             cutoffPos = (heel + (toe - heel) * e) * 10.0f;
         cutoffPos = clampf(cutoffPos, 0.0f, 10.0f);
 
         const float cut = polyfold::cutoffHz(cutoffPos);
-        const float q = polyfold::filterQ(p[kParamQ]);
-        const float depth = polyfold::envDepthOctaves(p[kParamEnv]);
+        const float q = polyfold::filterQ(mainValue(kParamQ));
+        const float depth = polyfold::envDepthOctaves(mainValue(kParamEnv));
         smCutoffBase += (cut - smCutoffBase) * blockCoef;
         smQ += (q - smQ) * blockCoef;
         smEnvDepth += (depth - smEnvDepth) * blockCoef;
 
-        const float det = polyfold::detuneCents(p[kParamDetune]);
-        const float spr = polyfold::spreadLeftMs(p[kParamSpread]);
+        const float det = polyfold::detuneCents(mainValue(kParamDetune));
+        const float spr = polyfold::spreadLeftMs(mainValue(kParamSpread));
         smDetune += (det - smDetune) * blockCoef;
         smSpreadMs += (spr - smSpreadMs) * blockCoef;
 
@@ -322,7 +351,7 @@ struct PolyfoldEngine::Impl
         }
 
         // attack coefficients (time to ~95% = T -> tau = T/3)
-        const float attackT = polyfold::attackTime(p[kParamAttack]);
+        const float attackT = polyfold::attackTime(mainValue(kParamAttack));
         if (attackT < 0.0005f)
         {
             attackGain = 1.0f;

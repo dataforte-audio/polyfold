@@ -85,6 +85,30 @@ enum Parameters {
     kParamLeftOut,
     kParamRightOut,
 
+    // XFD heel/toe snapshots.  These are hidden parameters: the POG3's
+    // Crossfade expression morphs the twenty knob/fader values between two
+    // complete snapshots, so the presets carry both sets and the host
+    // programs apply them.  The order is the pack's snapshot layout:
+    // master, six pans, Q, ENV, spread, input, six levels, attack, filter,
+    // detune.
+    kParamXfdHeelMaster,
+    kParamXfdHeelDryPan, kParamXfdHeelSub2Pan, kParamXfdHeelSub1Pan,
+    kParamXfdHeelFifthPan, kParamXfdHeelOct1Pan, kParamXfdHeelOct2Pan,
+    kParamXfdHeelQ, kParamXfdHeelEnv, kParamXfdHeelSpread,
+    kParamXfdHeelInput,
+    kParamXfdHeelDry, kParamXfdHeelSub2, kParamXfdHeelSub1,
+    kParamXfdHeelFifth, kParamXfdHeelOct1, kParamXfdHeelOct2,
+    kParamXfdHeelAttack, kParamXfdHeelFilter, kParamXfdHeelDetune,
+
+    kParamXfdToeMaster,
+    kParamXfdToeDryPan, kParamXfdToeSub2Pan, kParamXfdToeSub1Pan,
+    kParamXfdToeFifthPan, kParamXfdToeOct1Pan, kParamXfdToeOct2Pan,
+    kParamXfdToeQ, kParamXfdToeEnv, kParamXfdToeSpread,
+    kParamXfdToeInput,
+    kParamXfdToeDry, kParamXfdToeSub2, kParamXfdToeSub1,
+    kParamXfdToeFifth, kParamXfdToeOct1, kParamXfdToeOct2,
+    kParamXfdToeAttack, kParamXfdToeFilter, kParamXfdToeDetune,
+
     kParamBypass,
     kParamCount
 };

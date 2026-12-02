@@ -107,22 +107,22 @@ test: ttl
 test-clap: ttl
 	mkdir -p build
 	$(CC) -O2 -std=c11 -Idpf/distrho/src -o build/clap_check tests/clap_check.c -ldl -lm
-	build/clap_check bin/$(PLUG).clap net.dataforte.$(PLUG) 38 $(if $(filter true,$(NOUI)),nogui)
+	build/clap_check bin/$(PLUG).clap net.dataforte.$(PLUG) 78 $(if $(filter true,$(NOUI)),nogui)
 
 test-ui: ttl
 	mkdir -p build/ui-shots
 	$(CC) -O2 -o build/ui_test tests/ui_test.c -ldl -lm -lX11 -lXtst
 	xvfb-run -a -s "-screen 0 1400x1400x24" build/ui_test \
 	  $(CURDIR)/$(BUNDLE)/$(PLUG)_ui.so http://dataforte.net/plugins/$(PLUG) \
-	  $(CURDIR)/$(BUNDLE)/ 1260x580 portmap:lv2_enabled=42 \
+	  $(CURDIR)/$(BUNDLE)/ 1260x580 portmap:lv2_enabled=82 \
 	  size:1260x580 shot:build/ui-shots/default.png \
 	  set:5=0 set:6=10 set:25=1 shot:build/ui-shots/host-values.png \
 	  drag:100,210,-60 expect:18\>5 \
 	  wheel:372.5,100,3 expect:11\>5 \
 	  click:967.5,505 expect:25=0 \
 	  click:1052.5,137.5 expect:29=1 \
-	  click:180,400 expect:42=0 \
-	  click:180,400 expect:42=1 \
+	  click:180,400 expect:82=0 \
+	  click:180,400 expect:82=1 \
 	  dclick:100,210 expect:18=5 \
 	  resize:1008x464 size:1008x464 shot:build/ui-shots/1008x464.png \
 	  resize:630x290 shot:build/ui-shots/630x290-letterbox.png

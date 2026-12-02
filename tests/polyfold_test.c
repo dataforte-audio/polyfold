@@ -42,7 +42,8 @@ struct _LV2_Descriptor {
 };
 
 /* DPF port layout: audio in 0, out_l 1, out_r 2, events 3, latency 4,
-   parameters 5..41, lv2_enabled 42. */
+   the 77 parameters (37 visible + 40 hidden XFD snapshots) at 5..81,
+   lv2_enabled 82. */
 enum {
   P_DRY, P_SUB2, P_SUB1, P_FIFTH, P_OCT1, P_OCT2,
   P_DRY_PAN, P_SUB2_PAN, P_SUB1_PAN, P_FIFTH_PAN, P_OCT1_PAN, P_OCT2_PAN,
@@ -55,16 +56,20 @@ enum {
 };
 
 #define P_CTRL0   5
-#define P_ENABLED 42
+#define P_ENABLED 82
+#define P_TOTAL   77
+#define P_HEEL0   37
+#define P_TOE0    57
 
-enum { EXP_VOL = 0, EXP_WRP = 1, EXP_FIL = 2, EXP_FRG = 3, EXP_FRV = 4 };
+enum { EXP_VOL = 0, EXP_WRP = 1, EXP_FIL = 2, EXP_FRG = 3, EXP_FRV = 4,
+       EXP_XFD = 5 };
 
 #define BLOCK 512
 #define SR 48000.0
 
 static int failures = 0;
 static const LV2_Descriptor *desc;
-static float ctrl[P_COUNT];
+static float ctrl[P_TOTAL];
 static float enabled = 1.0f;
 static float latency = 0.0f;
 static float in[BLOCK], outL[BLOCK], outR[BLOCK];
@@ -132,6 +137,21 @@ static void defaults(void)
   ctrl[P_LEFT_OUT] = 1.0f;
   ctrl[P_RIGHT_OUT] = 1.0f;
   enabled = 1.0f;
+
+  /* the XFD snapshots default to the current knob/fader state */
+  const float snap[20] = {
+    ctrl[P_MASTER],
+    ctrl[P_DRY_PAN], ctrl[P_SUB2_PAN], ctrl[P_SUB1_PAN],
+    ctrl[P_FIFTH_PAN], ctrl[P_OCT1_PAN], ctrl[P_OCT2_PAN],
+    ctrl[P_Q], ctrl[P_ENV], ctrl[P_SPREAD], ctrl[P_INPUT],
+    ctrl[P_DRY], ctrl[P_SUB2], ctrl[P_SUB1], ctrl[P_FIFTH],
+    ctrl[P_OCT1], ctrl[P_OCT2], ctrl[P_ATTACK], ctrl[P_FILTER],
+    ctrl[P_DETUNE]
+  };
+  for (int k = 0; k < 20; ++k) {
+    ctrl[P_HEEL0 + k] = snap[k];
+    ctrl[P_TOE0 + k] = snap[k];
+  }
 }
 
 static LV2_Handle open_plugin(double sr)
@@ -140,7 +160,7 @@ static LV2_Handle open_plugin(double sr)
                                    (const void *const *)host_get_features(2048));
   if (!h)
     return NULL;
-  for (int i = 0; i < P_COUNT; ++i)
+  for (int i = 0; i < P_TOTAL; ++i)
     desc->connect_port(h, P_CTRL0 + i, &ctrl[i]);
   desc->connect_port(h, P_ENABLED, &enabled);
   desc->connect_port(h, 0, in);
@@ -530,6 +550,28 @@ int main(int argc, char **argv)
              BLOCK, maxdiff);
     check(ha && hb && maxdiff < 1e-6, msg);
   }
+
+  /* ---- XFD crossfade ---- */
+  defaults();
+  /* Snapshot index 15 is levelP1; index 11 is levelDry.  The live main
+     values stay off; the snapshots drive the sound in XFD mode. */
+  ctrl[P_HEEL0 + 11] = 0.0f; ctrl[P_TOE0 + 11] = 0.0f;
+  ctrl[P_HEEL0 + 15] = 0.0f; ctrl[P_TOE0 + 15] = 10.0f;
+  ctrl[P_EXP_ON] = 1.0f;
+  ctrl[P_EXP_MODE] = EXP_XFD;
+  ctrl[P_EXP_VALUE] = 0.0f;
+  render_sine(h, 440.0, 0.3, 0.6);
+  double xfdHeel = goertzel_block(880.0);
+  ctrl[P_EXP_VALUE] = 1.0f;
+  render_sine(h, 440.0, 0.3, 0.6);
+  double xfdToe = goertzel_block(880.0);
+  snprintf(msg, sizeof msg, "XFD morphs heel->toe (%.3f -> %.3f)", xfdHeel, xfdToe);
+  check(xfdHeel < 0.01 && xfdToe > 0.05, msg);
+  ctrl[P_EXP_VALUE] = 0.5f;
+  render_sine(h, 440.0, 0.3, 0.4);
+  double xfdMid = goertzel_block(880.0);
+  snprintf(msg, sizeof msg, "XFD midpoint blends (%.3f)", xfdMid);
+  check(xfdMid > 0.01 && xfdMid < xfdToe, msg);
 
   close_plugin(h);
   printf("\n%s (%d failure%s)\n", failures ? "POLYFOLD TESTS FAILED" : "ALL POLYFOLD TESTS PASSED",

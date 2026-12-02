@@ -30,9 +30,10 @@ bipolar LPFilterEnv uses 64 as its centre; the expression intervals are
 position 0..254 (twice the 0..127 value) and the expression mode
 0 Volume, 1 Crossfade, 2 Warp, 3 Filter, 4 Freeze+Gliss, 5 Freeze+Volume.
 
-Polyfold does not implement XFD (mode 1); those presets load their
-current sound with the expression disabled.  Freeze presets load with
-the expression at the heel so the freeze ring has content when swept.
+XFD (mode 1) is implemented: the heel/toe blocks are stored in Polyfold's
+hidden snapshot parameters and the engine morphs the twenty main controls
+with the expression.  Freeze presets load with the expression at the heel
+so the freeze ring has content when swept.
 
 Usage:
   tools/convert_pog3_presets.py <pack-dir> [presets/polyfold.json]
@@ -140,26 +141,54 @@ def convert(b, author, fallback_name):
     np = clamp(b[72] / 2.0, 0.0, 127.0) / 127.0  # stored as twice 0..127
     mode = b[71]
     exp_on = bool(btn & 8)
-    if mode == 1:                       # Crossfade: not implemented
-        exp_on = False
-        mode = 0
-    if mode == 0:
+    snap_keys = ["master", "dry_pan", "sub2_pan", "sub1_pan", "fifth_pan",
+                 "oct1_pan", "oct2_pan", "q", "env", "spread", "input",
+                 "dry", "sub2", "sub1", "fifth", "oct1", "oct2", "attack",
+                 "filter", "detune"]
+    current_snap = {k: v[k] for k in snap_keys}
+
+    def read_snap(base):
+        out = {}
+        for i, k in enumerate(snap_keys):
+            off = base + i
+            if k == "env":
+                out[k] = clamp((seven(b, off) - 64.0) / 64.0 * 5.0, -5.0, 5.0)
+            else:
+                out[k] = pct(b, off)
+        return out
+
+    if mode == 1:                       # Crossfade (XFD)
+        mapped = 5
+        heel = 0.0
+        toe = 1.0
+        heel_snap = read_snap(76)
+        toe_snap = read_snap(96)
+    elif mode == 0:
         mapped = 0
         heel, toe = 0.0, 1.0
+        heel_snap = toe_snap = current_snap
     elif mode == 2:                     # Warp
         mapped = 1
         heel = clamp((wh / 10.0 + whc / 100.0) / 12.0, 0.0, 1.0)
         toe = clamp((wt / 10.0 + wtc / 100.0) / 12.0, 0.0, 1.0)
+        heel_snap = toe_snap = current_snap
     elif mode == 3:                     # Filter
         mapped = 2
         heel, toe = fh, ft
+        heel_snap = toe_snap = current_snap
     elif mode == 4:                     # Freeze+Gliss
         mapped = 3
         heel = clamp((wh / 10.0 + whc / 100.0) / 12.0, 0.0, 1.0)
         toe = clamp((wt / 10.0 + wtc / 100.0) / 12.0, 0.0, 1.0)
+        heel_snap = toe_snap = current_snap
     else:                               # Freeze+Volume
         mapped = 4
         heel, toe = 0.0, 1.0
+        heel_snap = toe_snap = current_snap
+
+    for k in snap_keys:
+        v["xfd_heel_" + k] = heel_snap[k]
+        v["xfd_toe_" + k] = toe_snap[k]
 
     v["exp_on"] = 1.0 if exp_on else 0.0
     v["exp_mode"] = float(mapped)
@@ -167,8 +196,8 @@ def convert(b, author, fallback_name):
     v["exp_heel"] = heel
     v["exp_toe"] = toe
     # Freeze effects need content in the ring; load them unfrozen so the
-    # player can sweep into the freeze.  Other modes keep the stored
-    # no-pedal position.
+    # player can sweep into the freeze.  XFD follows the stored no-pedal
+    # position; other modes keep it too.
     v["exp_value"] = 0.0 if mapped in (3, 4) else np
     v["quality"] = 1.0
 
@@ -226,8 +255,8 @@ def main():
         "presets are our settings; the 'Factory', 'BR', 'ENG' and 'TB' "
         "entries are converted from the EHX POG3 preset pack (2025-04-10) "
         "with tools/convert_pog3_presets.py. The pack's 116-byte record "
-        "layout was recovered from EHXport (see the tool and README); "
-        "XFD presets load their current sound with the expression off.")
+        "layout was recovered from EHXport (see the tool and README); the "
+        "XFD presets carry their heel/toe snapshots in hidden parameters.")
     with open(out, "w") as f:
         json.dump(data, f, indent=2)
         f.write("\n")

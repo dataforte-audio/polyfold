@@ -36,7 +36,9 @@ emulates. The original's algorithms are proprietary (see *Deviations*).
 - **Focus** — the +1/+2 voices are locked to exact octaves when off; with
   Focus on they follow Warp and Freeze (as on the POG3).
 - **Expression** — VOL, WRP (0–12 semitone bend), FIL (filter sweep),
-  FRG (freeze + glissando) and FRV (freeze + volume); heel/toe, reverse.
+  FRG (freeze + glissando), FRV (freeze + volume) and XFD (a full crossfade
+  between two stored snapshots of the twenty main controls); heel/toe,
+  reverse.
 - **Freeze** — a loop of the processed wet output with a playback-rate
   glissando (FRG) or a level control (FRV); the dry stays live.
 - **MIDI CC map** — the POG3's CC map (see below).
@@ -95,7 +97,7 @@ In the host's parameter list (the POG3's OLED menu items):
 | ENV ATTACK / DECAY | 1–101 | filter envelope times |
 | TRIGGER | 0–127 | filter envelope sensitivity |
 | EXP | on/off | expression enable |
-| EXP MODE | VOL/WRP/FIL/FRG/FRV | see below |
+| EXP MODE | VOL/WRP/FIL/FRG/FRV/XFD | see below |
 | EXP VALUE | 0–1 | the pedal position |
 | EXP REVERSE | on/off | swap heel/toe |
 | EXP HEEL / TOE | 0–1 | 0–12 st for WRP/FRG, fraction for FIL |
@@ -115,6 +117,10 @@ In the host's parameter list (the POG3's OLED menu items):
   slower there. At the toe it holds; the dry plays over it.
 - **FRV** — freeze + volume: the pedal position sets the frozen sound's
   level; full heel clears the loop so the next movement captures a new one.
+- **XFD** — crossfade between two complete snapshots of the twenty main
+  controls (master, pans, Q, ENV, spread, input, levels, attack, filter and
+  detune); the preset pack's heel/toe blocks are stored as hidden
+  parameters, so the converted Crossfade presets behave as on the pedal.
 
 ## MIDI CC map
 
@@ -194,10 +200,11 @@ mode, envelope times, trigger, buttons and expression section directly. The
 expression modes are 0 Volume, 1 Crossfade, 2 Warp, 3 Filter, 4 Freeze+Gliss,
 5 Freeze+Volume; the pack stores the warp intervals in 0.1-semitone units
 (0–120) plus cents, the filter heel/toe in percent and the no-pedal position
-as 2× a 0–127 value. XFD is not implemented: those presets load their
-current sound with the expression off. Freeze presets load with the
-expression at the heel, so the freeze ring fills before you sweep into it.
-No settings were invented; the values are the pack's.
+as 2× a 0–127 value. The Crossfade (XFD) presets carry their heel and toe
+snapshots in hidden parameters and morph the twenty main controls with the
+expression. Freeze presets load with the expression at the heel, so the
+freeze ring fills before you sweep into it. No settings were invented; the
+values are the pack's.
 
 ## Building
 
@@ -246,10 +253,9 @@ of one core **[estimate]**; the five correlation searches dominate, so
 - **Freeze** loops the processed wet output and glides its playback rate;
   the original glides between successive frozen notes. The gesture and the
   "play dry over it" behaviour are preserved, not a note-by-note resynthesis.
-- **XFD** (expression crossfade between two full snapshots) is not in this
-  release; the other five expression modes are. The converted XFD presets
-  load their current sound with the expression off, and the converted freeze
-  presets load at the heel so the loop has content when you sweep.
+- **XFD** uses two hidden snapshots of the twenty main controls; the
+  converted XFD presets load the pack's heel/toe blocks. The freeze presets
+  load at the heel so the loop has content when you sweep.
 - **DIRECT output** is omitted: the plugin is one input / two outputs. The
   POG3's buffered direct out would need a third audio output.
 - **Ranges that the manual does not give** are estimates: filter 30 Hz–12 kHz

@@ -104,6 +104,53 @@ protected:
 
     void initParameter(const uint32_t index, Parameter& p) override
     {
+        // The XFD heel/toe snapshots are hidden parameters: they are not
+        // exposed on the face, but the preset programs carry them and the
+        // engine morphs the twenty main controls between them.
+        if (index >= kParamXfdHeelMaster && index < kParamBypass)
+        {
+            static const char* const names[20] = {
+                "XFD HEEL MASTER", "XFD HEEL DRY PAN", "XFD HEEL -2 PAN",
+                "XFD HEEL -1 PAN", "XFD HEEL +5 PAN", "XFD HEEL +1 PAN",
+                "XFD HEEL +2 PAN", "XFD HEEL Q", "XFD HEEL ENV",
+                "XFD HEEL SPREAD", "XFD HEEL INPUT", "XFD HEEL DRY",
+                "XFD HEEL -2", "XFD HEEL -1", "XFD HEEL +5",
+                "XFD HEEL +1", "XFD HEEL +2", "XFD HEEL ATTACK",
+                "XFD HEEL FILTER", "XFD HEEL DETUNE",
+            };
+            static const char* const heelSyms[20] = {
+                "xfd_heel_master", "xfd_heel_dry_pan", "xfd_heel_sub2_pan",
+                "xfd_heel_sub1_pan", "xfd_heel_fifth_pan", "xfd_heel_oct1_pan",
+                "xfd_heel_oct2_pan", "xfd_heel_q", "xfd_heel_env",
+                "xfd_heel_spread", "xfd_heel_input", "xfd_heel_dry",
+                "xfd_heel_sub2", "xfd_heel_sub1", "xfd_heel_fifth",
+                "xfd_heel_oct1", "xfd_heel_oct2", "xfd_heel_attack",
+                "xfd_heel_filter", "xfd_heel_detune",
+            };
+            static const char* const toeSyms[20] = {
+                "xfd_toe_master", "xfd_toe_dry_pan", "xfd_toe_sub2_pan",
+                "xfd_toe_sub1_pan", "xfd_toe_fifth_pan", "xfd_toe_oct1_pan",
+                "xfd_toe_oct2_pan", "xfd_toe_q", "xfd_toe_env",
+                "xfd_toe_spread", "xfd_toe_input", "xfd_toe_dry",
+                "xfd_toe_sub2", "xfd_toe_sub1", "xfd_toe_fifth",
+                "xfd_toe_oct1", "xfd_toe_oct2", "xfd_toe_attack",
+                "xfd_toe_filter", "xfd_toe_detune",
+            };
+            const bool toe = index >= kParamXfdToeMaster;
+            const int k = static_cast<int>(index -
+                        (toe ? kParamXfdToeMaster : kParamXfdHeelMaster));
+            p.hints = kParameterIsHidden;
+            if (toe)
+                p.name = String("XFD TOE ") + names[k];
+            else
+                p.name = names[k];
+            p.symbol = toe ? toeSyms[k] : heelSyms[k];
+            p.ranges.min = (k == 8) ? -5.0f : 0.0f;   // ENV is bipolar
+            p.ranges.max = (k == 8) ? 5.0f : 10.0f;
+            p.ranges.def = preset_data::kDefaults.value[index];
+            return;
+        }
+
         p.hints = kParameterIsAutomatable;
         p.ranges.min = 0.0f;
         p.ranges.max = 10.0f;
@@ -185,8 +232,9 @@ protected:
         case kParamExpMode:
             p.name = "EXP MODE"; p.symbol = "exp_mode";
             p.hints |= kParameterIsInteger;
-            p.ranges.min = 0.0f; p.ranges.max = 4.0f; p.ranges.def = 0.0f;
-            setEnum(p, { "Volume", "Warp", "Filter", "Freeze+Gliss", "Freeze+Volume" });
+            p.ranges.min = 0.0f; p.ranges.max = 5.0f; p.ranges.def = 0.0f;
+            setEnum(p, { "Volume", "Warp", "Filter", "Freeze+Gliss",
+                         "Freeze+Volume", "Crossfade" });
             break;
         case kParamExpValue:
             p.name = "EXP VALUE"; p.symbol = "exp_value";
