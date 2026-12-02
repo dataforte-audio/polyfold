@@ -157,3 +157,16 @@ cpu:
 
 clean:
 	$(MAKE) -C plugins/Polyfold clean
+
+# --- website fragment -------------------------------------------------------
+# site/ holds the page data (plugin.json, body.md) plus a hero render and one
+# image per preset, generated from the artwork. `make site-check` compares a
+# digest of the inputs with site/.render-stamp, so a fragment that no longer
+# matches its artwork fails CI without needing a renderer.
+site: build/render_modgui
+	python3 tools/gen_site.py
+
+site-check:
+	python3 tools/gen_site.py --check
+
+.PHONY: site site-check

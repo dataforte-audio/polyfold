@@ -1,0 +1,46 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dataforte-audio/site-spec/v1/plugin.schema.json",
+  "schema_version": 1,
+  "id": "polyfold",
+  "name": "Polyfold",
+  "tagline": "Six voices of octaves, fifths and dry, in stereo",
+  "categories": [
+    "pitch-octave"
+  ],
+  "tags": [
+    "octave",
+    "polyphonic",
+    "stereo",
+    "pog"
+  ],
+  "features": [
+    "DRY, −2, −1, +5th, +1 and +2, each with its own level and pan",
+    "Polyphonic attack, resonant multimode filter with an envelope follower",
+    "Detune, stereo spread, freeze and expression control",
+    "Factory bank of presets plus the POG3-style MIDI CC map"
+  ],
+  "based_on": {
+    "circuit": "POG3 (in spirit)",
+    "maker": "Electro-Harmonix",
+    "note": "An original implementation: the original's algorithms are proprietary and none of its code or preset data is used."
+  },
+  "status": "stable",
+  "hero": "images/hero.png",
+  "hero_alt": "Polyfold at its default settings",
+  "gallery": [],
+  "demos": [],
+  "presets_file": "presets.json",
+  "attribution": [
+    {
+      "name": "DPF",
+      "license": "GPL-2.0-or-later",
+      "url": "https://github.com/DISTRHO/DPF"
+    },
+    {
+      "name": "Faust",
+      "license": "GPL-2.0-or-later",
+      "url": "https://faust.grame.fr"
+    }
+  ],
+  "links": {}
+}

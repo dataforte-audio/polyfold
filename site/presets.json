@@ -1,0 +1,329 @@
+[
+  {
+    "name": "Default",
+    "values": {}
+  },
+  {
+    "name": "12-String",
+    "values": {
+      "dry": 5,
+      "fifth": 2,
+      "oct1": 5,
+      "fifth_pan": 3,
+      "oct1_pan": 7,
+      "oct2_pan": 7,
+      "detune": 3,
+      "spread": 3
+    }
+  },
+  {
+    "name": "18-String",
+    "values": {
+      "dry": 5,
+      "fifth": 2,
+      "oct1": 4,
+      "oct2": 3,
+      "fifth_pan": 3,
+      "oct1_pan": 7,
+      "oct2_pan": 8,
+      "detune": 4,
+      "spread": 4
+    }
+  },
+  {
+    "name": "Sub Bass",
+    "values": {
+      "dry": 4,
+      "sub2": 3,
+      "sub1": 7,
+      "filter": 6,
+      "q": 1
+    }
+  },
+  {
+    "name": "Drawbar Organ",
+    "values": {
+      "dry": 0,
+      "sub2": 2,
+      "sub1": 5,
+      "fifth": 4,
+      "oct1": 5,
+      "fifth_pan": 4,
+      "oct1_pan": 6,
+      "oct2_pan": 6,
+      "attack": 6,
+      "filter": 8
+    }
+  },
+  {
+    "name": "Cathedral",
+    "values": {
+      "dry": 0,
+      "sub1": 2,
+      "fifth": 2,
+      "oct1": 4,
+      "oct2": 2,
+      "fifth_pan": 4,
+      "oct1_pan": 6,
+      "oct2_pan": 7,
+      "attack": 8,
+      "filter": 7
+    }
+  },
+  {
+    "name": "Synth Lead",
+    "values": {
+      "dry": 0,
+      "sub1": 3,
+      "oct1": 4,
+      "oct2": 2,
+      "filter": 4,
+      "q": 6,
+      "env": 3,
+      "env_attack": 20,
+      "env_decay": 40
+    }
+  },
+  {
+    "name": "Envelope Bass",
+    "values": {
+      "dry": 3,
+      "sub1": 5,
+      "filter": 3,
+      "q": 7,
+      "env": 4,
+      "env_attack": 8,
+      "env_decay": 60,
+      "trigger": 70
+    }
+  },
+  {
+    "name": "Freeze Pad",
+    "values": {
+      "dry": 4,
+      "sub1": 2,
+      "fifth": 2,
+      "oct1": 3,
+      "attack": 5,
+      "filter": 7,
+      "detune": 3,
+      "spread": 3,
+      "exp_on": 1,
+      "exp_mode": 3
+    }
+  },
+  {
+    "name": "Bend Up",
+    "values": {
+      "dry": 5,
+      "oct1": 3,
+      "focus": 1,
+      "exp_on": 1,
+      "exp_mode": 1,
+      "exp_value": 0
+    }
+  },
+  {
+    "name": "Slow Swell",
+    "values": {
+      "dry": 5,
+      "fifth": 2,
+      "oct1": 4,
+      "attack": 8,
+      "filter": 9,
+      "detune": 2
+    }
+  },
+  {
+    "name": "Fifths",
+    "values": {
+      "dry": 4,
+      "sub1": 2,
+      "fifth": 6,
+      "fifth_pan": 7
+    }
+  },
+  {
+    "name": "Hi/Low Split",
+    "values": {
+      "dry": 3,
+      "sub1": 4,
+      "oct1": 4,
+      "dry_pan": 3,
+      "sub1_pan": 3,
+      "oct1_pan": 8,
+      "spread": 4
+    }
+  },
+  {
+    "name": "Focus Bends",
+    "values": {
+      "dry": 5,
+      "oct1": 4,
+      "oct2": 2,
+      "focus": 1,
+      "exp_on": 1,
+      "exp_mode": 1
+    }
+  },
+  {
+    "name": "Factory: Deep Sub Env",
+    "values": {
+      "dry": 0,
+      "sub2": 7.638,
+      "sub1": 10,
+      "dry_pan": 5.039,
+      "sub2_pan": 5.039,
+      "sub1_pan": 5.039,
+      "fifth_pan": 5.039,
+      "oct1_pan": 5.039,
+      "oct2_pan": 5.039,
+      "input": 2.362
+    },
+    "source": "EHX POG3 preset pack (2025-04-10), converted"
+  },
+  {
+    "name": "Factory: Frozen 5ths",
+    "values": {
+      "dry": 3.78,
+      "fifth": 10,
+      "oct2": 10,
+      "dry_pan": 5.039,
+      "sub2_pan": 5.039,
+      "sub1_pan": 5.039,
+      "fifth_pan": 5.039,
+      "oct1_pan": 5.039,
+      "oct2_pan": 5.039,
+      "input": 0
+    },
+    "source": "EHX POG3 preset pack (2025-04-10), converted"
+  },
+  {
+    "name": "Factory: Heavenly Fifths",
+    "values": {
+      "dry": 0,
+      "fifth": 10,
+      "oct1": 7.638,
+      "oct2": 7.638,
+      "dry_pan": 5.039,
+      "sub2_pan": 5.039,
+      "sub1_pan": 5.039,
+      "fifth_pan": 5.039,
+      "oct1_pan": 5.118,
+      "oct2_pan": 4.882
+    },
+    "source": "EHX POG3 preset pack (2025-04-10), converted"
+  },
+  {
+    "name": "Factory: OctaGone",
+    "values": {
+      "dry": 0,
+      "sub2": 4.882,
+      "sub1": 10,
+      "oct1": 5.039,
+      "oct2": 6.614,
+      "dry_pan": 5.039,
+      "sub2_pan": 5.039,
+      "sub1_pan": 5.039,
+      "fifth_pan": 5.039,
+      "oct1_pan": 5.039
+    },
+    "source": "EHX POG3 preset pack (2025-04-10), converted"
+  },
+  {
+    "name": "Factory: Octave Drive",
+    "values": {
+      "dry": 7.244,
+      "sub1": 7.087,
+      "oct1": 7.795,
+      "dry_pan": 5.039,
+      "sub2_pan": 5.039,
+      "sub1_pan": 5.039,
+      "fifth_pan": 5.039,
+      "oct1_pan": 5.039,
+      "oct2_pan": 5.039,
+      "input": 7.953
+    },
+    "source": "EHX POG3 preset pack (2025-04-10), converted"
+  },
+  {
+    "name": "Factory: Organ Swell",
+    "values": {
+      "dry": 6.457,
+      "sub1": 7.874,
+      "fifth": 5.748,
+      "oct1": 10,
+      "oct2": 10,
+      "dry_pan": 5.039,
+      "sub2_pan": 5.039,
+      "sub1_pan": 5.039,
+      "fifth_pan": 5.039,
+      "oct1_pan": 5.118
+    },
+    "source": "EHX POG3 preset pack (2025-04-10), converted"
+  },
+  {
+    "name": "Factory: Shimmering Bliss",
+    "values": {
+      "dry": 6.063,
+      "fifth": 2.52,
+      "oct1": 6.142,
+      "oct2": 6.299,
+      "dry_pan": 5.039,
+      "sub2_pan": 5.039,
+      "sub1_pan": 5.039,
+      "fifth_pan": 5.039,
+      "oct1_pan": 5.039,
+      "oct2_pan": 5.039
+    },
+    "source": "EHX POG3 preset pack (2025-04-10), converted"
+  },
+  {
+    "name": "Factory: Synth Express",
+    "values": {
+      "dry": 4.882,
+      "sub2": 6.378,
+      "sub1": 5.984,
+      "fifth": 5.276,
+      "oct1": 6.378,
+      "oct2": 5.669,
+      "dry_pan": 5.039,
+      "sub2_pan": 5.039,
+      "sub1_pan": 5.039,
+      "fifth_pan": 5.039
+    },
+    "source": "EHX POG3 preset pack (2025-04-10), converted"
+  },
+  {
+    "name": "Factory: Upper Octave Vibrato",
+    "values": {
+      "dry": 0,
+      "oct1": 10,
+      "oct2": 10,
+      "dry_pan": 5.039,
+      "sub2_pan": 5.039,
+      "sub1_pan": 5.039,
+      "fifth_pan": 5.039,
+      "oct1_pan": 5.039,
+      "oct2_pan": 5.039,
+      "input": 0
+    },
+    "source": "EHX POG3 preset pack (2025-04-10), converted"
+  },
+  {
+    "name": "Factory: Pitch Bender",
+    "values": {
+      "dry": 5.039,
+      "sub1": 10,
+      "oct1": 5.039,
+      "dry_pan": 5.039,
+      "sub2_pan": 5.039,
+      "sub1_pan": 5.039,
+      "fifth_pan": 5.039,
+      "oct1_pan": 5.039,
+      "oct2_pan": 5.039,
+      "input": 1.969
+    },
+    "source": "EHX POG3 preset pack (2025-04-10), converted"
+  }
+]
