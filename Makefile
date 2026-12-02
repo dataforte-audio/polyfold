@@ -114,18 +114,18 @@ test-ui: ttl
 	$(CC) -O2 -o build/ui_test tests/ui_test.c -ldl -lm -lX11 -lXtst
 	xvfb-run -a -s "-screen 0 1400x1400x24" build/ui_test \
 	  $(CURDIR)/$(BUNDLE)/$(PLUG)_ui.so http://dataforte.net/plugins/$(PLUG) \
-	  $(CURDIR)/$(BUNDLE)/ 760x980 portmap:lv2_enabled=42 \
-	  size:760x980 shot:build/ui-shots/default.png \
+	  $(CURDIR)/$(BUNDLE)/ 1260x580 portmap:lv2_enabled=42 \
+	  size:1260x580 shot:build/ui-shots/default.png \
 	  set:5=0 set:6=10 set:25=1 shot:build/ui-shots/host-values.png \
-	  drag:600,110,-60 expect:18\>5 \
-	  wheel:90,275,3 expect:11\>5 \
-	  click:90,845 expect:25=0 \
-	  click:305,800 expect:29=1 \
-	  click:380,918 expect:42=0 \
-	  click:380,918 expect:42=1 \
-	  dclick:600,110 expect:18=5 \
-	  resize:600x774 size:600x774 shot:build/ui-shots/600x774.png \
-	  resize:500x373 shot:build/ui-shots/500x373-letterbox.png
+	  drag:100,210,-60 expect:18\>5 \
+	  wheel:372.5,100,3 expect:11\>5 \
+	  click:967.5,505 expect:25=0 \
+	  click:1052.5,137.5 expect:29=1 \
+	  click:180,400 expect:42=0 \
+	  click:180,400 expect:42=1 \
+	  dclick:100,210 expect:18=5 \
+	  resize:1008x464 size:1008x464 shot:build/ui-shots/1008x464.png \
+	  resize:630x290 shot:build/ui-shots/630x290-letterbox.png
 
 test-modgui: build/render_modgui modgui
 	build/render_modgui --preview build/modgui-ref.png 1.6 > /dev/null

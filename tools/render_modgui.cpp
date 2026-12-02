@@ -103,13 +103,12 @@ static void controlImage(const Control& c, const char*& img, int& frames,
     frames = FRAMES;
     img = "knob.png";
     if (c.kind == kSlider) {
-        const bool voice = c.param >= P_DRY && c.param <= P_OCT2;
-        const bool input = c.param == P_INPUT;
-        img = input ? "slider_input.png" : (voice ? "slider_voice.png" : "slider_fx.png");
+        img = "slider.png";
     } else if (c.kind == kKnob) {
         if (c.param == P_MASTER)
             img = "master.png";
-        else if (c.param >= P_DRY_PAN && c.param <= P_OCT2_PAN)
+        else if ((c.param >= P_DRY_PAN && c.param <= P_OCT2_PAN) ||
+                 c.param == P_SPREAD)
             img = "pan.png";
     } else if (c.kind == kToggle) {
         if (c.param == P_FOCUS)
@@ -260,21 +259,13 @@ int main(int argc, char** argv)
 
     ok &= pedal(dir + "/pedal.png", 1, sc, defaultState());
 
-    // sliders: three travel lengths
-    ok &= strip(dir + "/slider_voice.png", FRAMES, VSLIDER_W, VSLIDER_H, sc,
+    // one slider strip for all ten columns
+    ok &= strip(dir + "/slider.png", FRAMES, SLIDER_W, SLIDER_H, sc,
                 [](cairo_t* cr, int i) {
-                    slider_cap(cr, 0, 0, 34, i / double(FRAMES - 1), VSLIDER_TRAVEL);
-                });
-    ok &= strip(dir + "/slider_fx.png", FRAMES, VSLIDER_W, FX_H, sc,
-                [](cairo_t* cr, int i) {
-                    slider_cap(cr, 0, 0, 34, i / double(FRAMES - 1), FX_TRAVEL);
-                });
-    ok &= strip(dir + "/slider_input.png", FRAMES, VSLIDER_W, INPUT_H, sc,
-                [](cairo_t* cr, int i) {
-                    slider_cap(cr, 0, 0, 34, i / double(FRAMES - 1), INPUT_TRAVEL);
+                    slider_cap(cr, 0, 0, 34, i / double(FRAMES - 1), SLIDER_TRAVEL);
                 });
 
-    ok &= strip(dir + "/pan.png", FRAMES, SMALL_BOX, SMALL_BOX, sc,
+    ok &= strip(dir + "/pan.png", FRAMES, PAN_BOX, PAN_BOX, sc,
                 [](cairo_t* cr, int i) {
                     knob_body(cr, 0, 0, PAN_R, i / double(FRAMES - 1), true);
                 });
@@ -287,17 +278,17 @@ int main(int argc, char** argv)
                     knob_body(cr, 0, 0, MASTER_R, i / double(FRAMES - 1));
                 });
 
-    ok &= strip(dir + "/button_a.png", 2, 90, 45, sc, [](cairo_t* cr, int i) {
-        button_face(cr, 0, 0, 90, 45, "DRY A", i == 1);
+    ok &= strip(dir + "/button_a.png", 2, BUTTON_W, BUTTON_H, sc, [](cairo_t* cr, int i) {
+        button_face(cr, 0, 0, BUTTON_W, BUTTON_H, "DRY A", i == 1);
     });
-    ok &= strip(dir + "/button_f.png", 2, 90, 45, sc, [](cairo_t* cr, int i) {
-        button_face(cr, 0, 0, 90, 45, "DRY F", i == 1);
+    ok &= strip(dir + "/button_f.png", 2, BUTTON_W, BUTTON_H, sc, [](cairo_t* cr, int i) {
+        button_face(cr, 0, 0, BUTTON_W, BUTTON_H, "DRY F", i == 1);
     });
-    ok &= strip(dir + "/button_d.png", 2, 90, 45, sc, [](cairo_t* cr, int i) {
-        button_face(cr, 0, 0, 90, 45, "DRY D", i == 1);
+    ok &= strip(dir + "/button_d.png", 2, BUTTON_W, BUTTON_H, sc, [](cairo_t* cr, int i) {
+        button_face(cr, 0, 0, BUTTON_W, BUTTON_H, "DRY D", i == 1);
     });
-    ok &= strip(dir + "/focus.png", 2, 100, 50, sc, [](cairo_t* cr, int i) {
-        button_face(cr, 0, 0, 100, 50, "FOCUS", i == 1);
+    ok &= strip(dir + "/focus.png", 2, 100, 45, sc, [](cairo_t* cr, int i) {
+        button_face(cr, 0, 0, 100, 45, "FOCUS", i == 1);
     });
     ok &= strip(dir + "/mode.png", 3, MODE_W, MODE_H, sc, [](cairo_t* cr, int i) {
         mode_switch(cr, 0, 0, MODE_W, MODE_H, i);

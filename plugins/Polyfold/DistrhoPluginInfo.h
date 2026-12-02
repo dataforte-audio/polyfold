@@ -34,8 +34,8 @@
 
 #define DISTRHO_UI_USE_CAIRO       1
 #define DISTRHO_UI_USER_RESIZABLE  1
-#define DISTRHO_UI_DEFAULT_WIDTH   760
-#define DISTRHO_UI_DEFAULT_HEIGHT  980
+#define DISTRHO_UI_DEFAULT_WIDTH   1260
+#define DISTRHO_UI_DEFAULT_HEIGHT  580
 
 // Parameter order matches the engine and presets/polyfold.json.
 // Bypass is always last (DPF convention; the preset table excludes it).

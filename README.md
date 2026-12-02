@@ -1,6 +1,6 @@
 # Polyfold
 
-<p align="center"><img src="screenshot.png" width="570" alt="Polyfold pedal face"></p>
+<p align="center"><img src="screenshot.png" width="760" alt="Polyfold pedal face"></p>
 
 **Polyfold** is a six-voice polyphonic octave generator in the spirit of the
 Electro-Harmonix POG3: DRY, −2 OCT, −1 OCT, +5TH, +1 OCT and +2 OCT, each with

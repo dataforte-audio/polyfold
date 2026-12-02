@@ -6,10 +6,11 @@
  * look the same. Everything is drawn in a fixed design space of W x H
  * units; callers scale the cairo context.
  *
- * The layout follows the POG3's control set (six voice sliders with pan
- * knobs, input gain, master, attack/filter/detune sliders with DRY
- * buttons, Q/ENV/SPREAD, FOCUS, a small display and the footswitch) with
- * our own graphite/bone/oxblood/copper trade dress.
+ * The control set follows the POG3 (six voice sliders with pan knobs,
+ * input gain, master, attack/filter/detune sliders with DRY buttons,
+ * Q/ENV/SPREAD, FOCUS, a small display and the footswitch), laid out as
+ * one wide row of ten sliders so the pedal is wide and short. Our own
+ * graphite/bone/oxblood/copper trade dress.
  *
  * Copyright (C) 2026 Dataforte
  * SPDX-License-Identifier: GPL-2.0-or-later
@@ -27,8 +28,8 @@
 
 namespace pf_art {
 
-constexpr double W = 760.0;
-constexpr double H = 980.0;
+constexpr double W = 1260.0;
+constexpr double H = 580.0;
 
 // ---- palette ---------------------------------------------------------
 struct RGB { double r, g, b; };
@@ -78,59 +79,57 @@ enum {
     P_BYPASS = kParamBypass, P_COUNT = kParamCount
 };
 
-// Voice columns, snapped so every modgui box lands on whole CSS pixels
-// at the 0.8 CSS scale (1.25 design units = 1 px).
-constexpr double VOICE_X[6] = { 90.0, 200.0, 310.0, 420.0, 530.0, 640.0 };
-constexpr double PAN_Y = 275.0, PAN_R = 17.0;
-constexpr double VSLIDER_Y = 430.0, VSLIDER_TRAVEL = 240.0;
-constexpr double VSLIDER_W = 45.0, VSLIDER_H = 270.0;
-constexpr double VLABEL_Y = 580.0;
+// Ten slider columns, one row. Every position is snapped so the modgui
+// boxes land on whole CSS pixels at the 0.8 CSS scale (1.25 design units
+// = 1 px).
+constexpr double COL[10] = {
+    372.5, 457.5, 542.5, 627.5, 712.5,
+    797.5, 882.5, 967.5, 1052.5, 1137.5,
+};
+constexpr double KNOB_Y = 100.0;
+constexpr double PAN_R = 17.0, PAN_BOX = 50.0;
+constexpr double SLIDER_Y = 300.0, SLIDER_TRAVEL = 260.0;
+constexpr double SLIDER_W = 45.0, SLIDER_H = 290.0;
+constexpr double LABEL_Y = 462.0, BUTTON_Y = 505.0;
+constexpr double BUTTON_W = 80.0, BUTTON_H = 45.0;
+constexpr double MODE_W = 80.0, MODE_H = 25.0, MODE_Y = 137.5;
+constexpr double KNOB_R = 12.5, KNOB_BOX = 42.5, KNOB_DX = 21.25;
 
-constexpr double FX_Y = 700.0, FX_TRAVEL = 180.0;
-constexpr double FX_H = 210.0;
-constexpr double ATTACK_X = 90.0, FILTER_X = 225.0, DETUNE_X = 400.0;
-constexpr double FX_LABEL_Y = 812.0, FX_BUTTON_Y = 845.0;
-constexpr double Q_X = 305.0, Q_Y = 665.0, ENV_Y = 745.0;
-constexpr double MODE_X = 305.0, MODE_Y = 800.0, MODE_W = 90.0, MODE_H = 25.0;
-constexpr double SPREAD_X = 480.0, SPREAD_Y = 675.0;
-constexpr double FOCUS_X = 580.0, FOCUS_Y = 720.0;
-constexpr double KNOB_R = 24.0, SMALL_KNOB_R = 17.0, MASTER_R = 34.0;
-constexpr double KNOB_BOX = 65.0, SMALL_BOX = 50.0, MASTER_BOX = 90.0;
-
-constexpr double DISPLAY_X = 60.0, DISPLAY_Y = 60.0;
-constexpr double DISPLAY_W = 360.0, DISPLAY_H = 100.0;
-constexpr double MASTER_X = 600.0, MASTER_Y = 110.0;
-constexpr double INPUT_X = 695.0, INPUT_Y = 140.0, INPUT_TRAVEL = 140.0;
-constexpr double INPUT_H = 170.0;
-constexpr double LED_X = 500.0, LED_Y = 917.5;
-constexpr double FOOT_X = 380.0, FOOT_Y = 918.75, FOOT_R = 40.0;
+// left-hand block: display, master/focus, effect LED, footswitch
+constexpr double DISPLAY_X = 50.0, DISPLAY_Y = 55.0;
+constexpr double DISPLAY_W = 250.0, DISPLAY_H = 100.0;
+constexpr double MASTER_X = 100.0, MASTER_Y = 210.0, MASTER_R = 28.0;
+constexpr double MASTER_BOX = 70.0;
+constexpr double FOCUS_X = 230.0, FOCUS_Y = 210.0;
+constexpr double LED_X = 100.0, LED_Y = 290.0;
+constexpr double FOOT_X = 180.0, FOOT_Y = 400.0, FOOT_R = 44.0;
 
 constexpr Control kControls[] = {
-    { P_DRY,    kSlider, VOICE_X[0], VSLIDER_Y, 0, VSLIDER_W, VSLIDER_H, VSLIDER_TRAVEL, 0, 10 },
-    { P_SUB2,   kSlider, VOICE_X[1], VSLIDER_Y, 0, VSLIDER_W, VSLIDER_H, VSLIDER_TRAVEL, 0, 10 },
-    { P_SUB1,   kSlider, VOICE_X[2], VSLIDER_Y, 0, VSLIDER_W, VSLIDER_H, VSLIDER_TRAVEL, 0, 10 },
-    { P_FIFTH,  kSlider, VOICE_X[3], VSLIDER_Y, 0, VSLIDER_W, VSLIDER_H, VSLIDER_TRAVEL, 0, 10 },
-    { P_OCT1,   kSlider, VOICE_X[4], VSLIDER_Y, 0, VSLIDER_W, VSLIDER_H, VSLIDER_TRAVEL, 0, 10 },
-    { P_OCT2,   kSlider, VOICE_X[5], VSLIDER_Y, 0, VSLIDER_W, VSLIDER_H, VSLIDER_TRAVEL, 0, 10 },
-    { P_DRY_PAN,   kKnob, VOICE_X[0], PAN_Y, PAN_R, SMALL_BOX, SMALL_BOX, 0, 0, 10 },
-    { P_SUB2_PAN,  kKnob, VOICE_X[1], PAN_Y, PAN_R, SMALL_BOX, SMALL_BOX, 0, 0, 10 },
-    { P_SUB1_PAN,  kKnob, VOICE_X[2], PAN_Y, PAN_R, SMALL_BOX, SMALL_BOX, 0, 0, 10 },
-    { P_FIFTH_PAN, kKnob, VOICE_X[3], PAN_Y, PAN_R, SMALL_BOX, SMALL_BOX, 0, 0, 10 },
-    { P_OCT1_PAN,  kKnob, VOICE_X[4], PAN_Y, PAN_R, SMALL_BOX, SMALL_BOX, 0, 0, 10 },
-    { P_OCT2_PAN,  kKnob, VOICE_X[5], PAN_Y, PAN_R, SMALL_BOX, SMALL_BOX, 0, 0, 10 },
-    { P_INPUT,  kSlider, INPUT_X, INPUT_Y, 0, VSLIDER_W, INPUT_H, INPUT_TRAVEL, 0, 10 },
+    { P_DRY,    kSlider, COL[0], SLIDER_Y, 0, SLIDER_W, SLIDER_H, SLIDER_TRAVEL, 0, 10 },
+    { P_SUB2,   kSlider, COL[1], SLIDER_Y, 0, SLIDER_W, SLIDER_H, SLIDER_TRAVEL, 0, 10 },
+    { P_SUB1,   kSlider, COL[2], SLIDER_Y, 0, SLIDER_W, SLIDER_H, SLIDER_TRAVEL, 0, 10 },
+    { P_FIFTH,  kSlider, COL[3], SLIDER_Y, 0, SLIDER_W, SLIDER_H, SLIDER_TRAVEL, 0, 10 },
+    { P_OCT1,   kSlider, COL[4], SLIDER_Y, 0, SLIDER_W, SLIDER_H, SLIDER_TRAVEL, 0, 10 },
+    { P_OCT2,   kSlider, COL[5], SLIDER_Y, 0, SLIDER_W, SLIDER_H, SLIDER_TRAVEL, 0, 10 },
+    { P_INPUT,  kSlider, COL[6], SLIDER_Y, 0, SLIDER_W, SLIDER_H, SLIDER_TRAVEL, 0, 10 },
+    { P_ATTACK, kSlider, COL[7], SLIDER_Y, 0, SLIDER_W, SLIDER_H, SLIDER_TRAVEL, 0, 10 },
+    { P_FILTER, kSlider, COL[8], SLIDER_Y, 0, SLIDER_W, SLIDER_H, SLIDER_TRAVEL, 0, 10 },
+    { P_DETUNE, kSlider, COL[9], SLIDER_Y, 0, SLIDER_W, SLIDER_H, SLIDER_TRAVEL, 0, 10 },
+    { P_DRY_PAN,   kKnob, COL[0], KNOB_Y, PAN_R, PAN_BOX, PAN_BOX, 0, 0, 10 },
+    { P_SUB2_PAN,  kKnob, COL[1], KNOB_Y, PAN_R, PAN_BOX, PAN_BOX, 0, 0, 10 },
+    { P_SUB1_PAN,  kKnob, COL[2], KNOB_Y, PAN_R, PAN_BOX, PAN_BOX, 0, 0, 10 },
+    { P_FIFTH_PAN, kKnob, COL[3], KNOB_Y, PAN_R, PAN_BOX, PAN_BOX, 0, 0, 10 },
+    { P_OCT1_PAN,  kKnob, COL[4], KNOB_Y, PAN_R, PAN_BOX, PAN_BOX, 0, 0, 10 },
+    { P_OCT2_PAN,  kKnob, COL[5], KNOB_Y, PAN_R, PAN_BOX, PAN_BOX, 0, 0, 10 },
     { P_MASTER, kKnob, MASTER_X, MASTER_Y, MASTER_R, MASTER_BOX, MASTER_BOX, 0, 0, 10 },
-    { P_ATTACK, kSlider, ATTACK_X, FX_Y, 0, VSLIDER_W, FX_H, FX_TRAVEL, 0, 10 },
-    { P_FILTER, kSlider, FILTER_X, FX_Y, 0, VSLIDER_W, FX_H, FX_TRAVEL, 0, 10 },
-    { P_DETUNE, kSlider, DETUNE_X, FX_Y, 0, VSLIDER_W, FX_H, FX_TRAVEL, 0, 10 },
-    { P_Q,      kKnob, Q_X, Q_Y, KNOB_R, KNOB_BOX, KNOB_BOX, 0, 0, 10 },
-    { P_ENV,    kKnob, Q_X, ENV_Y, KNOB_R, KNOB_BOX, KNOB_BOX, 0, -5, 5 },
-    { P_SPREAD, kKnob, SPREAD_X, SPREAD_Y, KNOB_R, KNOB_BOX, KNOB_BOX, 0, 0, 10 },
-    { P_DRY_ATTACK, kToggle, ATTACK_X, FX_BUTTON_Y, 0, 90, 45, 0, 0, 1 },
-    { P_DRY_FILTER, kToggle, FILTER_X, FX_BUTTON_Y, 0, 90, 45, 0, 0, 1 },
-    { P_DRY_DETUNE, kToggle, DETUNE_X, FX_BUTTON_Y, 0, 90, 45, 0, 0, 1 },
-    { P_FOCUS,  kToggle, FOCUS_X, FOCUS_Y, 0, 100, 50, 0, 0, 1 },
-    { P_FILTER_MODE, kSelector, MODE_X, MODE_Y, 0.0, MODE_W, MODE_H, 0, 0, 2 },
+    { P_Q,      kKnob, COL[8] - KNOB_DX, KNOB_Y, KNOB_R, KNOB_BOX, KNOB_BOX, 0, 0, 10 },
+    { P_ENV,    kKnob, COL[8] + KNOB_DX, KNOB_Y, KNOB_R, KNOB_BOX, KNOB_BOX, 0, -5, 5 },
+    { P_SPREAD, kKnob, COL[9], KNOB_Y, PAN_R, PAN_BOX, PAN_BOX, 0, 0, 10 },
+    { P_DRY_ATTACK, kToggle, COL[7], BUTTON_Y, 0, BUTTON_W, BUTTON_H, 0, 0, 1 },
+    { P_DRY_FILTER, kToggle, COL[8], BUTTON_Y, 0, BUTTON_W, BUTTON_H, 0, 0, 1 },
+    { P_DRY_DETUNE, kToggle, COL[9], BUTTON_Y, 0, BUTTON_W, BUTTON_H, 0, 0, 1 },
+    { P_FOCUS,  kToggle, FOCUS_X, FOCUS_Y, 0, 100, 45, 0, 0, 1 },
+    { P_FILTER_MODE, kSelector, COL[8], MODE_Y, 0, MODE_W, MODE_H, 0, 0, 2 },
     { P_BYPASS, kFootswitch, FOOT_X, FOOT_Y, FOOT_R, 90, 90, 0, 0, 1 },
 };
 constexpr int kNumControls = sizeof(kControls) / sizeof(kControls[0]);
@@ -200,12 +199,10 @@ inline void knob_body(cairo_t* cr, double x, double y, double r, double norm,
                       bool small = false)
 {
     cairo_save(cr);
-    // shadow
     set(cr, kBlack, 0.55);
     cairo_arc(cr, x + 1.5, y + 2.5, r + 1.0, 0, 2 * M_PI);
     cairo_fill(cr);
 
-    // body: dark radial with a copper rim on the small pan knobs
     cairo_pattern_t* p = cairo_pattern_create_radial(x - r * 0.35, y - r * 0.45, r * 0.15,
                                                      x, y, r * 1.15);
     cairo_pattern_add_color_stop_rgb(p, 0, 0.24, 0.25, 0.27);
@@ -221,7 +218,6 @@ inline void knob_body(cairo_t* cr, double x, double y, double r, double norm,
     cairo_arc(cr, x, y, r - 0.5, 0, 2 * M_PI);
     cairo_stroke(cr);
 
-    // knurled edge: short radial ticks
     const int ticks = small ? 18 : 28;
     set(cr, kEdge, 0.25);
     cairo_set_line_width(cr, 0.8);
@@ -251,13 +247,11 @@ inline void slider_cap(cairo_t* cr, double x, double y, double w, double norm,
                        double travel)
 {
     const double cy = y + travel * (0.5 - norm);
-    // fill from the bottom of the travel to the cap
     const double bottom = y + travel * 0.5;
     set(cr, kAmber, 0.30);
     rounded_rect(cr, x - 3.5, std::min(cy, bottom), 7.0, std::fabs(bottom - cy), 3.5);
     cairo_fill(cr);
 
-    // cap: oxblood with a bone line and a soft highlight
     set(cr, kOxblood, 0.98);
     rounded_rect(cr, x - w * 0.42, cy - 9.0, w * 0.84, 18.0, 4.0);
     cairo_fill_preserve(cr);
@@ -288,29 +282,8 @@ inline void button_face(cairo_t* cr, double x, double y, double w, double h,
     cairo_arc(cr, x - w / 2 + 12.0, y, 3.2, 0, 2 * M_PI);
     cairo_fill(cr);
 
-    text(cr, label, x + 4.0, y + 4.2, 12.0, on ? kBone : kBoneDim, kCenter, true,
+    text(cr, label, x + 4.0, y + 4.2, 11.0, on ? kBone : kBoneDim, kCenter, true,
          "DejaVu Sans Condensed", w - 26.0);
-}
-
-inline void led(cairo_t* cr, double x, double y, double r, bool on);
-
-inline void mode_switch(cairo_t* cr, double x, double y, double w, double h, int index)
-{
-    set(cr, kRecess, 0.95);
-    rounded_rect(cr, x - w / 2, y - h / 2, w, h, h / 2);
-    cairo_fill_preserve(cr);
-    set(cr, kBlack, 0.85);
-    cairo_set_line_width(cr, 1.0);
-    cairo_stroke(cr);
-
-    static const char* names[3] = { "LP", "BP", "HP" };
-    for (int i = 0; i < 3; ++i) {
-        const double cx = x + (i - 1) * (w / 3.0);
-        const bool on = i == index;
-        led(cr, cx - 12.0, y, 2.6, on);
-        text(cr, names[i], cx + 2.0, y + 3.2, 8.0, on ? kAmber : kBoneDim,
-             kCenter, true);
-    }
 }
 
 inline void led(cairo_t* cr, double x, double y, double r, bool on)
@@ -337,12 +310,30 @@ inline void led(cairo_t* cr, double x, double y, double r, bool on)
     }
 }
 
+inline void mode_switch(cairo_t* cr, double x, double y, double w, double h, int index)
+{
+    set(cr, kRecess, 0.95);
+    rounded_rect(cr, x - w / 2, y - h / 2, w, h, h / 2);
+    cairo_fill_preserve(cr);
+    set(cr, kBlack, 0.85);
+    cairo_set_line_width(cr, 1.0);
+    cairo_stroke(cr);
+
+    static const char* names[3] = { "LP", "BP", "HP" };
+    for (int i = 0; i < 3; ++i) {
+        const double cx = x + (i - 1) * (w / 3.0);
+        const bool on = i == index;
+        led(cr, cx - 10.0, y, 2.4, on);
+        text(cr, names[i], cx + 2.0, y + 3.0, 7.5, on ? kAmber : kBoneDim,
+             kCenter, true);
+    }
+}
+
 inline void footswitch(cairo_t* cr, double x, double y, double r, bool on)
 {
     set(cr, kBlack, 0.65);
     cairo_arc(cr, x + 2, y + 3, r + 6, 0, 2 * M_PI);
     cairo_fill(cr);
-    // chrome collar
     cairo_pattern_t* p = cairo_pattern_create_linear(x - r, y - r, x + r, y + r);
     cairo_pattern_add_color_stop_rgb(p, 0, 0.62, 0.63, 0.65);
     cairo_pattern_add_color_stop_rgb(p, 0.45, 0.30, 0.31, 0.33);
@@ -352,7 +343,6 @@ inline void footswitch(cairo_t* cr, double x, double y, double r, bool on)
     cairo_arc(cr, x, y, r + 6, 0, 2 * M_PI);
     cairo_fill(cr);
     cairo_pattern_destroy(p);
-    // cap
     cairo_pattern_t* q = cairo_pattern_create_radial(x - r * 0.3, y - r * 0.4, r * 0.1,
                                                      x, y, r);
     cairo_pattern_add_color_stop_rgb(q, 0, 0.22, 0.23, 0.25);
@@ -370,7 +360,6 @@ inline void footswitch(cairo_t* cr, double x, double y, double r, bool on)
 // ---- full artwork ----------------------------------------------------
 inline void draw_case(cairo_t* cr)
 {
-    // outer case
     set(cr, kBlack, 0.9);
     rounded_rect(cr, 8, 10, W - 16, H - 18, 34);
     cairo_fill(cr);
@@ -381,7 +370,6 @@ inline void draw_case(cairo_t* cr)
     cairo_set_line_width(cr, 1.2);
     cairo_stroke(cr);
 
-    // face panel
     vgradient(cr, 34, H - 40, kPanelTop, kPanelBot);
     rounded_rect(cr, 34, 34, W - 68, H - 70, 20);
     cairo_fill_preserve(cr);
@@ -389,7 +377,6 @@ inline void draw_case(cairo_t* cr)
     cairo_set_line_width(cr, 1.0);
     cairo_stroke(cr);
 
-    // corner screws
     const double sx[4] = { 48, W - 48, 48, W - 48 };
     const double sy[4] = { 48, 48, H - 48, H - 48 };
     for (int i = 0; i < 4; ++i) {
@@ -418,16 +405,15 @@ inline void draw_display(cairo_t* cr, const State& st)
     cairo_set_line_width(cr, 1.0);
     cairo_stroke(cr);
 
-    // faint scanlines
     set(cr, RGB { 0.10, 0.25, 0.16 }, 0.25);
     cairo_set_line_width(cr, 0.6);
     for (double y = DISPLAY_Y + 4; y < DISPLAY_Y + DISPLAY_H - 2; y += 4)
         cairo_move_to(cr, DISPLAY_X + 4, y);
     cairo_stroke(cr);
 
-    text(cr, "POLYFOLD", DISPLAY_X + 16, DISPLAY_Y + 30, 21, kScreenInk, kLeft, true,
+    text(cr, "POLYFOLD", DISPLAY_X + 14, DISPLAY_Y + 27, 20, kScreenInk, kLeft, true,
          "DejaVu Sans Mono");
-    text(cr, "6 VOICES  POLYPHONIC", DISPLAY_X + 16, DISPLAY_Y + 46, 8.5, kScreenDim,
+    text(cr, "6 VOICES  POLYPHONIC", DISPLAY_X + 14, DISPLAY_Y + 43, 8.0, kScreenDim,
          kLeft, false, "DejaVu Sans Mono");
 
     char line[64];
@@ -438,48 +424,53 @@ inline void draw_display(cairo_t* cr, const State& st)
                       st.value[P_Q]);
     else
         std::snprintf(line, sizeof line, "FILTER %5.0fHz Q %4.1f", hz, st.value[P_Q]);
-    text(cr, line, DISPLAY_X + 16, DISPLAY_Y + 68, 9.0, kScreenInk, kLeft, false,
+    text(cr, line, DISPLAY_X + 14, DISPLAY_Y + 63, 8.5, kScreenInk, kLeft, false,
          "DejaVu Sans Mono");
 
     const float t = 3.0f * (st.value[P_ATTACK] / 10.0f) * (st.value[P_ATTACK] / 10.0f);
     std::snprintf(line, sizeof line, "ATTACK %4.2fs  MODE %s", t,
                   st.value[P_FILTER_MODE] > 1.5f ? "HP" :
                   (st.value[P_FILTER_MODE] > 0.5f ? "BP" : "LP"));
-    text(cr, line, DISPLAY_X + 16, DISPLAY_Y + 84, 9.0, kScreenInk, kLeft, false,
+    text(cr, line, DISPLAY_X + 14, DISPLAY_Y + 80, 8.5, kScreenInk, kLeft, false,
          "DejaVu Sans Mono");
 
     // maker wordmark, top right of the panel
     set(cr, kBoneDim, 0.9);
-    pf_brand::draw(cr, 600.0, 52.0, 12.0);
+    pf_brand::draw(cr, W - 100.0, 54.0, 12.0);
 }
 
 inline void draw_labels(cairo_t* cr)
 {
-    // voice columns
     static const char* names[6] = { "DRY", "-2 OCT", "-1 OCT", "+5TH", "+1 OCT", "+2 OCT" };
     for (int i = 0; i < 6; ++i) {
-        text(cr, names[i], VOICE_X[i], VLABEL_Y, 14.0, kBone, kCenter, true,
-             "DejaVu Sans Condensed", 82.0);
-        text(cr, "PAN", VOICE_X[i], PAN_Y - 27.0, 6.5, kBoneDim, kCenter, false);
+        text(cr, names[i], COL[i], LABEL_Y, 12.5, kBone, kCenter, true,
+             "DejaVu Sans Condensed", 78.0);
+        text(cr, "PAN", COL[i], 71.0, 6.0, kBoneDim, kCenter, false);
     }
 
-    text(cr, "INPUT", INPUT_X, INPUT_Y - 96.0, 9.0, kBoneDim, kCenter, true);
-    text(cr, "MASTER", MASTER_X, MASTER_Y + 52.0, 10.0, kBoneDim, kCenter, true);
+    text(cr, "GAIN", COL[6], KNOB_Y, 8.0, kBoneDim, kCenter, true);
+    text(cr, "INPUT", COL[6], LABEL_Y, 11.0, kBone, kCenter, true,
+         "DejaVu Sans Condensed", 78.0);
 
-    text(cr, "ATTACK", ATTACK_X, FX_LABEL_Y, 12.0, kBone, kCenter, true);
-    text(cr, "FILTER", FILTER_X, FX_LABEL_Y, 12.0, kBone, kCenter, true);
-    text(cr, "DETUNE", DETUNE_X, FX_LABEL_Y, 12.0, kBone, kCenter, true);
+    text(cr, "ATTACK", COL[7], LABEL_Y, 11.0, kBone, kCenter, true,
+         "DejaVu Sans Condensed", 78.0);
+    text(cr, "FILTER", COL[8], LABEL_Y, 11.0, kBone, kCenter, true,
+         "DejaVu Sans Condensed", 78.0);
+    text(cr, "DETUNE", COL[9], LABEL_Y, 11.0, kBone, kCenter, true,
+         "DejaVu Sans Condensed", 78.0);
 
-    text(cr, "Q", Q_X, Q_Y - 34.0, 10.0, kBoneDim, kCenter, true);
-    text(cr, "ENV", Q_X, ENV_Y - 34.0, 10.0, kBoneDim, kCenter, true);
-    text(cr, "SPREAD", SPREAD_X, SPREAD_Y - 34.0, 9.0, kBoneDim, kCenter, true);
-    text(cr, "EFFECT", LED_X, LED_Y - 20.0, 8.0, kBoneDim, kCenter, true);
-    text(cr, "MODE", MODE_X, MODE_Y - 18.0, 8.0, kBoneDim, kCenter, true);
+    text(cr, "Q", COL[8] - KNOB_DX, 73.0, 7.0, kBoneDim, kCenter, true);
+    text(cr, "ENV", COL[8] + KNOB_DX, 73.0, 7.0, kBoneDim, kCenter, true);
+    text(cr, "SPREAD", COL[9], 133.0, 7.5, kBoneDim, kCenter, true);
+
+    text(cr, "MASTER", MASTER_X, MASTER_Y + 34.0, 8.0, kBoneDim, kCenter, true);
+    text(cr, "FOCUS", FOCUS_X, FOCUS_Y + 3.5, 10.0, kBoneDim, kCenter, true);
+    text(cr, "EFFECT", LED_X, LED_Y + 24.0, 7.0, kBoneDim, kCenter, true);
 }
 
 inline void draw_slider_track(cairo_t* cr, double x, double y, double travel, double w)
 {
-    const double top = y - travel / 2, bottom = y + travel / 2;
+    const double top = y - travel / 2;
     set(cr, kRecess, 0.95);
     rounded_rect(cr, x - 5.5, top - 8, 11, travel + 16, 5.5);
     cairo_fill_preserve(cr);
@@ -505,29 +496,22 @@ inline void draw_body(cairo_t* cr, const State& st)
     draw_case(cr);
     draw_display(cr, st);
 
-    // slider tracks
-    draw_slider_track(cr, VOICE_X[0], VSLIDER_Y, VSLIDER_TRAVEL, VSLIDER_W);
-    for (int i = 1; i < 6; ++i)
-        draw_slider_track(cr, VOICE_X[i], VSLIDER_Y, VSLIDER_TRAVEL, VSLIDER_W);
-    draw_slider_track(cr, INPUT_X, INPUT_Y, INPUT_TRAVEL, VSLIDER_W);
-    draw_slider_track(cr, ATTACK_X, FX_Y, FX_TRAVEL, VSLIDER_W);
-    draw_slider_track(cr, FILTER_X, FX_Y, FX_TRAVEL, VSLIDER_W);
-    draw_slider_track(cr, DETUNE_X, FX_Y, FX_TRAVEL, VSLIDER_W);
+    for (int i = 0; i < 10; ++i)
+        draw_slider_track(cr, COL[i], SLIDER_Y, SLIDER_TRAVEL, SLIDER_W);
 
     draw_labels(cr);
 
-    // button recesses
+    // button recesses (attack / filter / detune)
+    for (int i = 7; i <= 9; ++i) {
+        set(cr, kRecess, 0.8);
+        rounded_rect(cr, COL[i] - BUTTON_W / 2, BUTTON_Y - BUTTON_H / 2,
+                     BUTTON_W, BUTTON_H, 8);
+        cairo_fill(cr);
+    }
     set(cr, kRecess, 0.8);
-    rounded_rect(cr, ATTACK_X - 45, FX_BUTTON_Y - 22.5, 90, 45, 8);
-    cairo_fill(cr);
-    rounded_rect(cr, FILTER_X - 45, FX_BUTTON_Y - 22.5, 90, 45, 8);
-    cairo_fill(cr);
-    rounded_rect(cr, DETUNE_X - 45, FX_BUTTON_Y - 22.5, 90, 45, 8);
-    cairo_fill(cr);
-    rounded_rect(cr, FOCUS_X - 50, FOCUS_Y - 25, 100, 50, 9);
+    rounded_rect(cr, FOCUS_X - 50, FOCUS_Y - 22.5, 100, 45, 9);
     cairo_fill(cr);
 
-    // footswitch base and LED socket
     footswitch(cr, FOOT_X, FOOT_Y, FOOT_R, false);
     set(cr, kRecess, 1.0);
     cairo_arc(cr, LED_X, LED_Y, 8.0, 0, 2 * M_PI);
@@ -537,34 +521,30 @@ inline void draw_body(cairo_t* cr, const State& st)
 inline void draw_controls(cairo_t* cr, const State& st)
 {
     for (const Control& c : kControls) {
-        const float v = st.value[c.param];
+        if (c.kind != kSlider)
+            continue;
         const double span = c.max - c.min;
-        const double norm = span > 0.0 ? (v - c.min) / span : 0.0;
-        if (c.kind == kSlider)
-            slider_cap(cr, c.x, c.y, c.w, norm, c.travel);
+        const double norm = span > 0.0 ? (st.value[c.param] - c.min) / span : 0.0;
+        slider_cap(cr, c.x, c.y, c.w, norm, c.travel);
     }
 
-    // knobs (pans, master, Q, ENV, SPREAD)
-    knob_body(cr, VOICE_X[0], PAN_Y, PAN_R, st.value[P_DRY_PAN] / 10.0, true);
-    knob_body(cr, VOICE_X[1], PAN_Y, PAN_R, st.value[P_SUB2_PAN] / 10.0, true);
-    knob_body(cr, VOICE_X[2], PAN_Y, PAN_R, st.value[P_SUB1_PAN] / 10.0, true);
-    knob_body(cr, VOICE_X[3], PAN_Y, PAN_R, st.value[P_FIFTH_PAN] / 10.0, true);
-    knob_body(cr, VOICE_X[4], PAN_Y, PAN_R, st.value[P_OCT1_PAN] / 10.0, true);
-    knob_body(cr, VOICE_X[5], PAN_Y, PAN_R, st.value[P_OCT2_PAN] / 10.0, true);
+    for (int i = 0; i < 6; ++i)
+        knob_body(cr, COL[i], KNOB_Y, PAN_R, st.value[P_DRY_PAN + i] / 10.0, true);
     knob_body(cr, MASTER_X, MASTER_Y, MASTER_R, st.value[P_MASTER] / 10.0);
-    knob_body(cr, Q_X, Q_Y, KNOB_R, st.value[P_Q] / 10.0);
-    knob_body(cr, Q_X, ENV_Y, KNOB_R, (st.value[P_ENV] + 5.0f) / 10.0);
-    knob_body(cr, SPREAD_X, SPREAD_Y, KNOB_R, st.value[P_SPREAD] / 10.0);
-    mode_switch(cr, MODE_X, MODE_Y, MODE_W, MODE_H,
+    knob_body(cr, COL[8] - KNOB_DX, KNOB_Y, KNOB_R, st.value[P_Q] / 10.0);
+    knob_body(cr, COL[8] + KNOB_DX, KNOB_Y, KNOB_R, (st.value[P_ENV] + 5.0f) / 10.0);
+    knob_body(cr, COL[9], KNOB_Y, PAN_R, st.value[P_SPREAD] / 10.0, true);
+
+    mode_switch(cr, COL[8], MODE_Y, MODE_W, MODE_H,
                 static_cast<int>(std::lround(st.value[P_FILTER_MODE])));
 
-    button_face(cr, ATTACK_X, FX_BUTTON_Y, 90, 45, "DRY A",
+    button_face(cr, COL[7], BUTTON_Y, BUTTON_W, BUTTON_H, "DRY A",
                 st.value[P_DRY_ATTACK] > 0.5f);
-    button_face(cr, FILTER_X, FX_BUTTON_Y, 90, 45, "DRY F",
+    button_face(cr, COL[8], BUTTON_Y, BUTTON_W, BUTTON_H, "DRY F",
                 st.value[P_DRY_FILTER] > 0.5f);
-    button_face(cr, DETUNE_X, FX_BUTTON_Y, 90, 45, "DRY D",
+    button_face(cr, COL[9], BUTTON_Y, BUTTON_W, BUTTON_H, "DRY D",
                 st.value[P_DRY_DETUNE] > 0.5f);
-    button_face(cr, FOCUS_X, FOCUS_Y, 100, 50, "FOCUS",
+    button_face(cr, FOCUS_X, FOCUS_Y, 100, 45, "FOCUS",
                 st.value[P_FOCUS] > 0.5f);
 
     led(cr, LED_X, LED_Y, 7.0, st.value[P_BYPASS] < 0.5f);
