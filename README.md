@@ -40,7 +40,8 @@ emulates. The original's algorithms are proprietary (see *Deviations*).
 - **Freeze** — a loop of the processed wet output with a playback-rate
   glissando (FRG) or a level control (FRV); the dry stays live.
 - **MIDI CC map** — the POG3's CC map (see below).
-- **Presets** — data-driven, exported to LV2 `presets.ttl` and to VST3/CLAP.
+- **Presets** — 137 programs (14 house, 10 converted EHX factory and 113
+  unique pro-pack presets), exported to LV2 `presets.ttl` and to VST3/CLAP.
 
 ## Signal path
 
@@ -130,21 +131,15 @@ Program changes are handled by the host. MIDI-keyboard mode, CC80–82
 
 The presets are data: `presets/polyfold.json` → `tools/gen_presets.py` →
 `plugins/Polyfold/Presets.hpp`. Edit the JSON and run `make presets`; program
-0 is the default state (dry at unity, effects off).
+0 is the default state (dry at unity, effects off). There are **137
+programs**: 14 house presets, the ten converted EHX factory presets and 113
+unique presets from the official pro pack.
+
+### House presets
 
 | Program | Sound |
 |---|---|
 | Default | clean dry |
-| Deep Sub Envelope | −2/−1 sub, resonant low-pass |
-| Frozen Fifths | +5th and +2, dry blend |
-| Heavenly Fifths | +5th with +1/+2 |
-| Octa Gone | sub and upper octaves, filter |
-| Octave Drive | −1/+5/+1, filter open |
-| Organ Swell | slow attack, −1/+5/+1/+2 |
-| Shimmering Bliss | upper octaves, long attack, detune |
-| Synth Express | all voices, envelope filter |
-| Upper Octave Vibrato | +1/+2 with detune |
-| Pitch Bender | −1 warp/freeze preset |
 | 12-String | dry + octave with detune and spread |
 | 18-String | dry + octave + double octave, detune/spread |
 | Sub Bass | −1 with a little −2, low-pass |
@@ -159,20 +154,50 @@ The presets are data: `presets/polyfold.json` → `tools/gen_presets.py` →
 | Hi/Low Split | dry/sub left, +1 right, spread |
 | Focus Bends | Focus + WRP on +1/+2 |
 
-The ten **converted factory presets** (Deep Sub Envelope … Pitch Bender)
-come from the official EHX POG3 factory preset pack (2024-07-30). Its
-`.preset` files are 116 bytes: a 24-byte name, a 16-byte header and three
-20-value snapshots stored as 2× the 7-bit value. The first block is the
-current state, ordered `[master, input, 6 pans, Q, ENV, spread, 6 levels,
-attack, filter, detune]` — the same order as the manual's MIDI CC list
-(CC7/9, 102–107, 108–110, 111–116, 117–119). The conversion maps values to
-our 0–10 controls as `v/127×10`; the pack stores the envelope depth as
-0 = off and 0–127 = positive depth, so ENV becomes 0…+5. The names are ours
-(the originals include other makers' trademarks); the values are EHX's and
-are credited here. The remaining pro-pack presets (145 in total) will be
-converted the same way once the 16-byte header (dry buttons, focus, filter
-mode, expression) is confirmed against the EHXport app. No artist settings
-are invented.
+### Converted EHX POG3 presets
+
+The **Factory** group is the ten factory presets from the official POG3
+preset pack (2024-07-30): `Factory: Deep Sub Env`, `Frozen 5ths`, `Heavenly
+Fifths`, `OctaGone`, `Octave Drive`, `Organ Swell`, `Shimmering Bliss`,
+`Synth Express`, `Upper Octave Vibrato`, `Pitch Bender`.
+
+The **BR**, **ENG** and **TB** groups are the pro-pack presets by Bill
+Ruppert (29), the EHX engineers (15) and Tom Burda (69), labelled with the
+author prefix. The pack's 145 files contain 22 exact duplicate copies;
+those are dropped, leaving 123 unique records. The values are EHX's and the
+source is credited here; names that contained another maker's product
+trademark (HOG, Whammy, Q-Tron, POG, B-3, Mellotron) were renamed, and
+duplicates within a group get a `(2)` suffix.
+
+The pack's `.preset` files are 116-byte device records. The layout was
+recovered from the managed EHXport application (REA analysis of
+`Flare.POG3Preset`'s `STATICMAP`, `Flare.ADDRESS` and
+`ConvertValueForSet`):
+
+| Offset | Contents |
+|---|---|
+| 0–23 | name (space padded) |
+| 27 | occupied |
+| 28 | filter mode (0 LP, 1 BP, 2 HP) |
+| 29, 30 | filter envelope attack/decay (stored 0–100 = menu 1–101) |
+| 31 | filter envelope trigger (0–127) |
+| 36 | buttons: left 1, right 2, direct 4, exp 8, focus 16, dryAttack 32, dryLPFilter 64, dryDetune 128 |
+| 40–59 | the 20 knob/fader bytes, stored as 2× the 7-bit value: master, panDry, panM2, panM1, panP5th, panP1, panP2, Q, ENV, spread, input, dry, M2, M1, P5th, P1, P2, attack, filter, detune |
+| 60–75 | expression: warp heel/toe + cents, reverse, mode, no-pedal position, filter heel/toe |
+| 76–95 | XFD heel snapshot |
+| 96–115 | XFD toe snapshot |
+
+The conversion (`tools/convert_pog3_presets.py`) maps the knob/fader bytes
+to our 0–10 controls as `v/127×10` (the block stores 2× the 7-bit value),
+the bipolar ENV as `(v−64)/64×5` (64 = centre/off), and reads the filter
+mode, envelope times, trigger, buttons and expression section directly. The
+expression modes are 0 Volume, 1 Crossfade, 2 Warp, 3 Filter, 4 Freeze+Gliss,
+5 Freeze+Volume; the pack stores the warp intervals in 0.1-semitone units
+(0–120) plus cents, the filter heel/toe in percent and the no-pedal position
+as 2× a 0–127 value. XFD is not implemented: those presets load their
+current sound with the expression off. Freeze presets load with the
+expression at the heel, so the freeze ring fills before you sweep into it.
+No settings were invented; the values are the pack's.
 
 ## Building
 
@@ -222,7 +247,9 @@ of one core **[estimate]**; the five correlation searches dominate, so
   the original glides between successive frozen notes. The gesture and the
   "play dry over it" behaviour are preserved, not a note-by-note resynthesis.
 - **XFD** (expression crossfade between two full snapshots) is not in this
-  release; the other five expression modes are.
+  release; the other five expression modes are. The converted XFD presets
+  load their current sound with the expression off, and the converted freeze
+  presets load at the heel so the loop has content when you sweep.
 - **DIRECT output** is omitted: the plugin is one input / two outputs. The
   POG3's buffered direct out would need a third audio output.
 - **Ranges that the manual does not give** are estimates: filter 30 Hz–12 kHz
@@ -237,7 +264,6 @@ of one core **[estimate]**; the five correlation searches dominate, so
   grainy; 40–60 ms is cleaner). Use QUALITY 40/60 ms for bass.
 - **Pan law** is constant power (centre −3 dB/channel); the POG3's law is
   not published.
-- The **POG3 preset pack** is not shipped yet (see *Presets*).
 - **MIDI keyboard mode**, CC80–82 preset save/load and expression
   calibration are omitted.
 
