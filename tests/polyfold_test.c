@@ -158,6 +158,28 @@ static void close_plugin(LV2_Handle h)
   desc->cleanup(h);
 }
 
+/* Render `total` samples of `sig` through `h` in fixed BLOCK chunks
+   (pat == NULL) or in the repeating block-size pattern `pat`. A host may
+   run in freewheeling/offline mode and pick any block size, so the output
+   must not depend on the chunking. */
+static void render_blockpattern(LV2_Handle h, const float *sig, float *dstL,
+                                float *dstR, int total, const int *pat,
+                                int npat)
+{
+  int pos = 0, k = 0;
+  while (pos < total) {
+    int n = pat ? pat[k++ % npat] : BLOCK;
+    if (n > total - pos)
+      n = total - pos;
+    memcpy(in, sig + pos, (size_t)n * sizeof(float));
+    desc->run(h, (uint32_t)n);
+    init_atom();
+    memcpy(dstL + pos, outL, (size_t)n * sizeof(float));
+    memcpy(dstR + pos, outR, (size_t)n * sizeof(float));
+    pos += n;
+  }
+}
+
 static double db(double x) { return 20.0 * log10(x + 1e-30); }
 
 /* Render `secs` seconds of a continuous-phase sine. The last block is left
@@ -476,6 +498,38 @@ int main(int argc, char **argv)
   snprintf(msg, sizeof msg, "MIDI CC 112 moves the -2 octave voice (%.3f -> %.3f)",
            midiSub, midiOff);
   check(midiSub > 0.05 && midiSub > 3.0 * midiOff, msg);
+
+  /* ---- freewheeling: block size must not change the output ----------- */
+  {
+    static float sig[4096], fL[4096], fR[4096], pL[4096], pR[4096];
+    const int pat[] = { 1, 3, 7, 33, 2, BLOCK - 1, 5, BLOCK / 2 };
+    for (int i = 0; i < 4096; ++i)
+      sig[i] = (i == 0) ? 0.5f : (i == 700) ? -0.25f : 0.0f;
+    defaults();
+    ctrl[P_OCT1] = 10.0f;
+    init_atom();
+    LV2_Handle ha = open_plugin(SR);
+    render_blockpattern(ha, sig, fL, fR, 4096, NULL, 0);
+    close_plugin(ha);
+    defaults();
+    ctrl[P_OCT1] = 10.0f;
+    init_atom();
+    LV2_Handle hb = open_plugin(SR);
+    render_blockpattern(hb, sig, pL, pR, 4096, pat,
+                        (int)(sizeof pat / sizeof pat[0]));
+    close_plugin(hb);
+    double maxdiff = 0.0;
+    for (int i = 0; i < 4096; ++i) {
+      double d = fabs(fL[i] - pL[i]);
+      if (d > maxdiff) maxdiff = d;
+      d = fabs(fR[i] - pR[i]);
+      if (d > maxdiff) maxdiff = d;
+    }
+    snprintf(msg, sizeof msg,
+             "block size 1..%d does not change the output (maxdiff %.1e)",
+             BLOCK, maxdiff);
+    check(ha && hb && maxdiff < 1e-6, msg);
+  }
 
   close_plugin(h);
   printf("\n%s (%d failure%s)\n", failures ? "POLYFOLD TESTS FAILED" : "ALL POLYFOLD TESTS PASSED",

@@ -18,6 +18,7 @@
 #include "clap/plugin-factory.h"
 #include "clap/ext/params.h"
 #include "clap/ext/gui.h"
+#include "clap/ext/latency.h"
 
 static int failures = 0;
 static void check(int ok, const char *msg)
@@ -61,6 +62,16 @@ int main(int argc, char **argv)
   check(p && p->init(p), "create + init");
   check(p->activate(p, 48000, 32, 1024), "activate @48k");
   check(p->start_processing(p), "start_processing");
+
+  /* the shifter latency must reach every format, not just the LV2 port */
+  {
+    const clap_plugin_latency_t *lat =
+      (const clap_plugin_latency_t *)p->get_extension(p, CLAP_EXT_LATENCY);
+    char lmsg[128];
+    snprintf(lmsg, sizeof lmsg, "CLAP latency %u samples (expected 768)",
+             lat ? lat->get(p) : 0u);
+    check(lat && lat->get(p) == 768, lmsg);
+  }
 
   /* Polyfold: one mono input, two outputs (L/R). */
   static float in[1024], outl[1024], outr[1024];
