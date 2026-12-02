@@ -229,6 +229,33 @@ static double render_sine(LV2_Handle h, double freq, double amp, double secs)
   return sqrt(acc / (2.0 * (double)(n > 0 ? n : 1)));
 }
 
+/* Two continuous-phase sines; the second may be 0 for a single tone. */
+static double render_two(LV2_Handle h, double f1, double a1,
+                         double f2, double a2, double secs)
+{
+  static double p1 = 0.0, p2 = 0.0;
+  const double i1 = 2.0 * 3.14159265358979323846 * f1 / SR;
+  const double i2 = 2.0 * 3.14159265358979323846 * f2 / SR;
+  const int nblocks = (int)(secs * SR / BLOCK);
+  double acc = 0.0;
+  long n = 0;
+  for (int b = 0; b < nblocks; ++b) {
+    for (int i = 0; i < BLOCK; ++i) {
+      in[i] = (float)(a1 * sin(p1) + a2 * sin(p2));
+      p1 += i1;
+      p2 += i2;
+    }
+    desc->run(h, BLOCK);
+    if (b >= nblocks / 2) {
+      for (int i = 0; i < BLOCK; ++i) {
+        acc += (double)outL[i] * outL[i] + (double)outR[i] * outR[i];
+        ++n;
+      }
+    }
+  }
+  return sqrt(acc / (2.0 * (double)(n > 0 ? n : 1)));
+}
+
 static double render_silence(LV2_Handle h, double secs)
 {
   const int nblocks = (int)(secs * SR / BLOCK);
@@ -393,6 +420,22 @@ int main(int argc, char **argv)
   snprintf(msg, sizeof msg, "attack swells the wet voice (early %.3f, late %.3f)",
            early, late);
   check(late > early * 2.0, msg);
+
+  /* ---- per-band polyphonic attack ---- */
+  defaults();
+  ctrl[P_DRY] = 0.0f;
+  ctrl[P_OCT1] = 10.0f;
+  ctrl[P_ATTACK] = 10.0f;     /* 3 s */
+  /* swell a low note first, then add a high note in another band */
+  render_two(h, 110.0, 0.3, 110.0, 0.0, 1.5);
+  render_two(h, 110.0, 0.3, 880.0, 0.15, 0.35);
+  double highEarly = goertzel_block(1760.0);
+  render_two(h, 110.0, 0.3, 880.0, 0.15, 2.0);
+  double highLate = goertzel_block(1760.0);
+  double lowLate = goertzel_block(220.0);
+  snprintf(msg, sizeof msg, "poly attack: new high note swells (%.3f -> %.3f), low held (%.3f)",
+           highEarly, highLate, lowLate);
+  check(highLate > 2.0 * highEarly && highLate > 0.02 && lowLate > 0.02, msg);
 
   /* ---- freeze + volume ---- */
   defaults();

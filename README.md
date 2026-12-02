@@ -24,8 +24,11 @@ emulates. The original's algorithms are proprietary (see *Deviations*).
   no FFT and no block-size dependence. Polyphonic: chords are shifted as a
   whole, with the chord artefacts the engine was designed to minimise.
 - **Input gain** 0.5–3× with a soft converter-style clip.
-- **Attack** 0–3 s, applied to all generated voices (and optionally the dry):
-  a slow fade-in that turns plucked notes into swells and organs.
+- **Attack** 0–3 s, polyphonic: the input is split into nine phase-coherent
+  Linkwitz-Riley 8th-order bands, each with its own slow-attack/fast-release
+  envelope, so a new note swells in its own band while sustained notes in
+  other bands stay put. The dry voice (when DRY ATTACK is on) uses one
+  global swell.
 - **Multimode filter** — 12 dB/oct state-variable LP / BP / HP, Q 0.5–12, a
   bipolar envelope (±4 octaves) with attack/decay times and a trigger
   sensitivity; all generated voices go through it, the dry optionally.
@@ -235,7 +238,7 @@ dry level and centre, hard pans, sample-exact bypass, the reported latency,
 silence, the low-pass, the attack swell, freeze sustain/release, the warp
 and filter expression mappings, the 50/150 ms spread delay and a MIDI CC.
 
-`make cpu` runs the core alone: **≈2.2 % of one x86-64 core** with all five
+`make cpu` runs the core alone: **≈2.3 % of one x86-64 core** with all five
 voices and the effects active (60 s of 48 kHz audio in 128-sample-equivalent
 work; measured on the development host). On a Pi 4 that is roughly 10–15 %
 of one core **[estimate]**; the five correlation searches dominate, so
@@ -247,9 +250,12 @@ of one core **[estimate]**; the five correlation searches dominate, so
   octave algorithm or the Pitch Fork algorithm. Polyfold uses one open
   engine for all voices; FOCUS changes the +1/+2 geometry and gates
   warp/freeze rather than switching to a second algorithm.
-- **Attack** is a global envelope, not per-note polyphonic. A strummed chord
-  swells as a whole; a note added during a sustained chord does not get its
-  own fade-in. The POG3's attack is per note.
+- **Attack** is a nine-band approximation of the POG3's per-note attack, not
+  a note tracker. A new note in a band that already carries a sustained
+  note (including filterbank leakage) does not get its own fade-in, and the
+  dry voice uses one global swell. Notes that fall in separate bands do
+  swell independently; the implementation is tested with a low note held
+  while a high note is added.
 - **Freeze** loops the processed wet output and glides its playback rate;
   the original glides between successive frozen notes. The gesture and the
   "play dry over it" behaviour are preserved, not a note-by-note resynthesis.

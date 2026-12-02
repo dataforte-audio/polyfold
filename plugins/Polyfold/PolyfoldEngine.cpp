@@ -127,6 +127,70 @@ struct MonoDelay
     }
 };
 
+// Fourth-order Butterworth biquad; two cascaded pairs make the
+// Linkwitz-Riley 8th-order crossover used by the polyphonic attack.
+struct Biquad
+{
+    float b0 = 1.0f, b1 = 0.0f, b2 = 0.0f, a1 = 0.0f, a2 = 0.0f;
+    float z1 = 0.0f, z2 = 0.0f;
+
+    void set(double fc, double q, double sr, bool highpass)
+    {
+        const double w0 = 2.0 * kPi * fc / sr;
+        const double cw = std::cos(w0);
+        const double sw = std::sin(w0);
+        const double alpha = sw / (2.0 * q);
+        const double a0 = 1.0 + alpha;
+        if (highpass)
+        {
+            b0 = static_cast<float>((1.0 + cw) * 0.5 / a0);
+            b1 = static_cast<float>(-(1.0 + cw) / a0);
+            b2 = b0;
+        }
+        else
+        {
+            b0 = static_cast<float>((1.0 - cw) * 0.5 / a0);
+            b1 = static_cast<float>((1.0 - cw) / a0);
+            b2 = b0;
+        }
+        a1 = static_cast<float>(-2.0 * cw / a0);
+        a2 = static_cast<float>((1.0 - alpha) / a0);
+    }
+
+    float process(float x)
+    {
+        const float y = b0 * x + z1;
+        z1 = b1 * x - a1 * y + z2;
+        z2 = b2 * x - a2 * y;
+        return y;
+    }
+
+    void clear() { z1 = z2 = 0.0f; }
+};
+
+// One Linkwitz-Riley 8th-order crossover: a 4th-order Butterworth pair
+// squared.  The LP and HP outputs are in phase and sum to an allpass at
+// unity, which is what keeps the attack neutral when it is disabled.
+struct Xover
+{
+    Biquad lp[4], hp[4];
+
+    void set(double fc, double sr)
+    {
+        static constexpr double q[2] = { 0.541196100146197, 1.306562964876377 };
+        for (int k = 0; k < 4; ++k)
+        {
+            lp[k].set(fc, q[k & 1], sr, false);
+            hp[k].set(fc, q[k & 1], sr, true);
+        }
+    }
+    void clear()
+    {
+        for (auto& b : lp) b.clear();
+        for (auto& b : hp) b.clear();
+    }
+};
+
 // Stereo ring for the freeze loop (absolute positions, 64-bit so the loop
 // arithmetic never wraps in a session).
 struct FreezeRing
@@ -176,7 +240,8 @@ struct PolyfoldEngine::Impl
 
     std::array<PitchSplicer, kNumVoices> splicers;
     std::array<std::vector<float>, kNumVoices> voiceBuf;
-    std::vector<float> inBuf;
+    std::vector<float> inBuf;    // dry/raw input
+    std::vector<float> wetBuf;   // band-enveloped input fed to the shifters
 
     float params[kParamCount] = {};
     bool needSnap = true;
@@ -197,6 +262,19 @@ struct PolyfoldEngine::Impl
     // per-sample states
     OnePole levelFollower;
     float dcState = 0.0f, dcCoef = 0.0f;
+
+    // Polyphonic attack: a phase-coherent nine-band filterbank on the
+    // input.  Each band has its own slow-attack/fast-release envelope, so
+    // a new note swells in its own band while a sustained note in another
+    // band stays put.  The bands sum to the input exactly at unity gain.
+    static constexpr int kAttackBands = 9;
+    static constexpr int kAttackCrossovers = kAttackBands - 1;
+    std::array<Xover, kAttackCrossovers> xovers;
+    std::array<float, kAttackBands> bandLevel {}, bandEnv {};
+    float bandLevelCoef = 0.004f;
+    float bandTotalLevel = 0.0f;
+    float attackTimeSec = 0.0f;
+    static constexpr float kBandAttackThreshold = 0.001f;
     float levelCoef = 0.004f;
     bool attackGate = false, filterGate = false;
     float filterEnv = 0.0f;
@@ -363,6 +441,8 @@ struct PolyfoldEngine::Impl
             attackCoefA = 1.0f - std::exp(-1.0f / (tau * static_cast<float>(sr)));
         }
         attackCoefR = 1.0f - std::exp(-1.0f / (0.050f * static_cast<float>(sr)));
+        attackTimeSec = attackT;
+        bandLevelCoef = 1.0f - std::exp(-1.0f / (0.005f * static_cast<float>(sr)));
 
         const float envA = polyfold::filterEnvAttackSeconds(p[kParamEnvAttack]);
         const float envD = polyfold::filterEnvDecaySeconds(p[kParamEnvDecay]);
@@ -479,6 +559,50 @@ struct PolyfoldEngine::Impl
         return FreezeRing::read(freezeRing.r, freezeRing.mask, static_cast<double>(pos));
     }
 
+    void updateBand(int b, float v)
+    {
+        const float lvl = std::fabs(v);
+        bandLevel[static_cast<size_t>(b)] +=
+            (lvl - bandLevel[static_cast<size_t>(b)]) * bandLevelCoef;
+        if (attackTimeSec < 0.0005f)
+        {
+            bandEnv[static_cast<size_t>(b)] = 1.0f;
+            return;
+        }
+        // A band only opens when it carries a meaningful part of the
+        // input, not the first-order filterbank's leakage from another
+        // band.  The floor also keeps very quiet bands from chattering.
+        const float threshold = std::max(kBandAttackThreshold, 0.15f * bandTotalLevel);
+        const float target = bandLevel[static_cast<size_t>(b)] > threshold
+                                 ? 1.0f : 0.0f;
+        float& env = bandEnv[static_cast<size_t>(b)];
+        if (target > env)
+            env += (1.0f - env) * attackCoefA;
+        else
+            env += (0.0f - env) * attackCoefR;
+    }
+
+    float bandAttack(float x)
+    {
+        bandTotalLevel += (std::fabs(x) - bandTotalLevel) * bandLevelCoef;
+        float res = x;
+        float wet = 0.0f;
+        for (int b = 0; b < kAttackCrossovers; ++b)
+        {
+            Xover& xo = xovers[static_cast<size_t>(b)];
+            float lp = res;
+            for (int k = 0; k < 4; ++k) lp = xo.lp[k].process(lp);
+            float hp = res;
+            for (int k = 0; k < 4; ++k) hp = xo.hp[k].process(hp);
+            updateBand(b, lp);
+            wet += lp * bandEnv[static_cast<size_t>(b)];
+            res = hp;
+        }
+        updateBand(kAttackCrossovers, res);
+        wet += res * bandEnv[static_cast<size_t>(kAttackCrossovers)];
+        return wet;
+    }
+
     void process(const float* in, float* outL, float* outR, uint32_t frames)
     {
         if (frames == 0)
@@ -494,11 +618,12 @@ struct PolyfoldEngine::Impl
             const float x = in[i] * inGain;
             dcState += (x - dcState) * dcCoef;
             inBuf[i] = softClip(x - dcState);
+            wetBuf[i] = bandAttack(inBuf[i]);
         }
 
         for (int v = 0; v < kNumVoices; ++v)
         {
-            const float* ins[1] = { inBuf.data() };
+            const float* ins[1] = { wetBuf.data() };
             float* outs[1] = { voiceBuf[static_cast<size_t>(v)].data() };
             splicers[static_cast<size_t>(v)].process(ins, outs, static_cast<int>(frames), 1);
         }
@@ -599,7 +724,7 @@ struct PolyfoldEngine::Impl
             float wetL = 0.0f, wetR = 0.0f;
             for (int v = 0; v < kNumVoices; ++v)
             {
-                float s = voiceBuf[static_cast<size_t>(v)][i] * attackGain;
+                float s = voiceBuf[static_cast<size_t>(v)][i];
                 float sl = s, sr2 = s;
                 switch (v)
                 {
@@ -734,6 +859,13 @@ struct PolyfoldEngine::Impl
             voiceBuf[static_cast<size_t>(v)].assign(maxFrames, 0.0f);
         }
         inBuf.assign(maxFrames, 0.0f);
+        wetBuf.assign(maxFrames, 0.0f);
+
+        static constexpr float kBandCutoffs[kAttackCrossovers] = {
+            80.0f, 160.0f, 320.0f, 640.0f, 1280.0f, 2560.0f, 5120.0f, 10240.0f
+        };
+        for (int b = 0; b < kAttackCrossovers; ++b)
+            xovers[static_cast<size_t>(b)].set(kBandCutoffs[b], sr);
 
         const int maxDelay = static_cast<int>(sr * 0.155) + 8;
         spreadFifth.init(maxDelay);
@@ -757,6 +889,7 @@ struct PolyfoldEngine::Impl
         for (int v = 0; v < kNumVoices; ++v)
             voiceBuf[static_cast<size_t>(v)].assign(maxFrames, 0.0f);
         inBuf.assign(maxFrames, 0.0f);
+        wetBuf.assign(maxFrames, 0.0f);
     }
 
     void reset()
@@ -771,6 +904,11 @@ struct PolyfoldEngine::Impl
         for (auto& b : voiceBuf)
             std::fill(b.begin(), b.end(), 0.0f);
         std::fill(inBuf.begin(), inBuf.end(), 0.0f);
+        std::fill(wetBuf.begin(), wetBuf.end(), 0.0f);
+        for (auto& x : xovers) x.clear();
+        bandLevel.fill(0.0f);
+        bandEnv.fill(0.0f);
+        bandTotalLevel = 0.0f;
 
         spreadFifth.clear();
         spreadOct1.clear();
