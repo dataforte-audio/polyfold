@@ -97,7 +97,7 @@ constexpr double KNOB_R = 12.5, KNOB_BOX = 42.5, KNOB_DX = 21.25;
 
 // left-hand block: display, master/focus, effect LED, footswitch
 constexpr double DISPLAY_X = 50.0, DISPLAY_Y = 55.0;
-constexpr double DISPLAY_W = 250.0, DISPLAY_H = 100.0;
+constexpr double DISPLAY_W = 250.0, DISPLAY_H = 110.0;
 constexpr double MASTER_X = 100.0, MASTER_Y = 210.0, MASTER_R = 28.0;
 constexpr double MASTER_BOX = 70.0;
 constexpr double FOCUS_X = 230.0, FOCUS_Y = 210.0;
@@ -136,6 +136,11 @@ constexpr int kNumControls = sizeof(kControls) / sizeof(kControls[0]);
 
 struct State {
     float value[P_COUNT] = { 0.0f };
+    // name of the preset the values match, or null when the controls differ
+    // from every entry (the face then prints MANUAL).  The UI derives it
+    // from the parameter values, so it also follows presets set by the
+    // host, mod-ui or a state load, not only program changes.
+    const char* preset = nullptr;
 };
 
 // ---- helpers ---------------------------------------------------------
@@ -411,9 +416,12 @@ inline void draw_display(cairo_t* cr, const State& st)
         cairo_move_to(cr, DISPLAY_X + 4, y);
     cairo_stroke(cr);
 
-    text(cr, "POLYFOLD", DISPLAY_X + 14, DISPLAY_Y + 27, 20, kScreenInk, kLeft, true,
+    text(cr, "POLYFOLD", DISPLAY_X + 14, DISPLAY_Y + 20, 15, kScreenInk, kLeft, true,
          "DejaVu Sans Mono");
-    text(cr, "6 VOICES  POLYPHONIC", DISPLAY_X + 14, DISPLAY_Y + 43, 8.0, kScreenDim,
+    text(cr, st.preset != nullptr ? st.preset : "MANUAL", DISPLAY_X + 14,
+         DISPLAY_Y + 38, 11.5, kScreenInk, kLeft, true, "DejaVu Sans Mono",
+         DISPLAY_W - 28.0);
+    text(cr, "6 VOICES  POLYPHONIC", DISPLAY_X + 14, DISPLAY_Y + 54, 7.2, kScreenDim,
          kLeft, false, "DejaVu Sans Mono");
 
     char line[64];
@@ -424,14 +432,14 @@ inline void draw_display(cairo_t* cr, const State& st)
                       st.value[P_Q]);
     else
         std::snprintf(line, sizeof line, "FILTER %5.0fHz Q %4.1f", hz, st.value[P_Q]);
-    text(cr, line, DISPLAY_X + 14, DISPLAY_Y + 63, 8.5, kScreenInk, kLeft, false,
+    text(cr, line, DISPLAY_X + 14, DISPLAY_Y + 73, 8.5, kScreenInk, kLeft, false,
          "DejaVu Sans Mono");
 
     const float t = 3.0f * (st.value[P_ATTACK] / 10.0f) * (st.value[P_ATTACK] / 10.0f);
     std::snprintf(line, sizeof line, "ATTACK %4.2fs  MODE %s", t,
                   st.value[P_FILTER_MODE] > 1.5f ? "HP" :
                   (st.value[P_FILTER_MODE] > 0.5f ? "BP" : "LP"));
-    text(cr, line, DISPLAY_X + 14, DISPLAY_Y + 80, 8.5, kScreenInk, kLeft, false,
+    text(cr, line, DISPLAY_X + 14, DISPLAY_Y + 91, 8.5, kScreenInk, kLeft, false,
          "DejaVu Sans Mono");
 
     // maker wordmark, top right of the panel

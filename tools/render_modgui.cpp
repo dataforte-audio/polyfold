@@ -68,6 +68,7 @@ static State defaultState()
     for (unsigned i = 0; i < kParamBypass; ++i)
         st.value[i] = preset_data::kDefaults.value[i];
     st.value[kParamBypass] = 0.0f;
+    st.preset = preset_data::kDefaults.name;
     return st;
 }
 

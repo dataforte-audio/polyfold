@@ -17,8 +17,10 @@
 #include "DistrhoUI.hpp"
 #include "Artwork.hpp"
 #include "Presets.hpp"
+#include "ProgramName.hpp"
 
 #include <algorithm>
+#include <cmath>
 
 START_NAMESPACE_DISTRHO
 
@@ -44,6 +46,7 @@ public:
         fState.value[kParamBypass] = 0.0f;
         for (int i = 0; i < pf_art::P_COUNT; ++i)
             fDefaults[i] = fState.value[i];
+        updatePresetName();
     }
 
 protected:
@@ -51,6 +54,8 @@ protected:
     {
         if (index < static_cast<uint32_t>(pf_art::P_COUNT)) {
             fState.value[index] = value;
+            fProgramIndex = -1;   // edited: the values decide the name
+            updatePresetName();
             repaint();
         }
     }
@@ -64,6 +69,8 @@ protected:
             return;
         for (uint32_t i = 0; i < kParamBypass; ++i)
             fState.value[i] = preset_data::kEntries[index].value[i];
+        fProgramIndex = static_cast<int>(index);
+        updatePresetName();
         repaint();
     }
 
@@ -162,8 +169,24 @@ private:
     int fDragging = -1;
     double fDragY = 0.0;
     double fDragValue = 0.0;
+    int fProgramIndex = -1;
     int fLastClickParam = -1;
     uint fLastClickTime = 0;
+
+    // The display names the preset the controls currently match (see
+    // ProgramName.hpp); once a control is moved nothing matches and the
+    // display reads MANUAL.
+    void updatePresetName()
+    {
+        if (fProgramIndex >= 0) {
+            // the host selected this program; keep its name even when another
+            // entry has the same values (the converted pack has a few)
+            fState.preset = preset_data::kEntries[fProgramIndex].name;
+            return;
+        }
+        const int p = pf_preset::match(fState.value);
+        fState.preset = p >= 0 ? preset_data::kEntries[p].name : nullptr;
+    }
 
     void updateTransform()
     {
@@ -212,6 +235,8 @@ private:
         if (gesture)
             editParameter(param, true);
         fState.value[param] = value;
+        fProgramIndex = -1;
+        updatePresetName();
         setParameterValue(param, value);
         if (gesture)
             editParameter(param, false);

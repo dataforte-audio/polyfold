@@ -37,7 +37,7 @@ WITH_LV2 := $(if $(filter lv2 lv2_sep,$(TARGETS)),true,false)
 
 TTL_GEN := dpf/utils/lv2_ttl_generator
 
-.PHONY: screenshot all plugin ttl presets modgui brand install install-all test test-clap test-ui test-modgui test-all cpu clean distclean
+.PHONY: screenshot all plugin ttl presets modgui brand install install-all test test-preset test-clap test-ui test-modgui test-all cpu clean distclean
 
 all: ttl
 
@@ -104,6 +104,11 @@ test: ttl
 	$(CC) -O2 -std=c11 -Idpf/distrho/src -o build/polyfold_test tests/polyfold_test.c -ldl -lm
 	build/polyfold_test $(CURDIR)/$(BUNDLE)/$(PLUG)_dsp.so
 
+test-preset:
+	mkdir -p build
+	$(CXX) -O2 -std=c++17 -Iplugins/Polyfold -o build/preset_match tests/preset_match.cpp
+	build/preset_match
+
 test-clap: ttl
 	mkdir -p build
 	$(CC) -O2 -std=c11 -Idpf/distrho/src -o build/clap_check tests/clap_check.c -ldl -lm
@@ -124,6 +129,7 @@ test-ui: ttl
 	  click:180,400 expect:82=0 \
 	  click:180,400 expect:82=1 \
 	  dclick:100,210 expect:18=5 \
+	  program:0,1 shot:build/ui-shots/preset.png \
 	  resize:1008x464 size:1008x464 shot:build/ui-shots/1008x464.png \
 	  resize:630x290 shot:build/ui-shots/630x290-letterbox.png
 
@@ -137,7 +143,7 @@ test-modgui: build/render_modgui modgui
 	  spread=0:0:10 dry_attack=0:0:1 dry_filter=0:0:1 dry_detune=0:0:1 \
 	  focus=0:0:1 filter_mode=0:0:2 led=on
 
-test-all: test test-clap test-ui test-modgui
+test-all: test test-preset test-clap test-ui test-modgui
 
 cpu:
 	mkdir -p build

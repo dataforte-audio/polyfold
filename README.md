@@ -289,6 +289,19 @@ double-click resets, the selector cycles, the buttons toggle and the
 footswitch bypasses. Linux hosts use `ui:X11UI`; Wayland works through
 XWayland (LV2 has no Wayland UI type).
 
+### Display
+
+The screen on the left of the face prints the Polyfold wordmark, the
+**current preset name**, the voice count and the filter/attack readouts.
+The name is derived from the parameter values rather than tracked from
+program changes, so it follows presets chosen in any host (LV2 programs,
+VST3/CLAP program lists, mod-ui's preset menu) and restored session state;
+the first control move turns it into `MANUAL`. A program selected through
+the LV2 UI programs interface keeps the name its slot has, even where two
+entries share the same values (the converted pack contains a few such
+pairs). The modgui's screen is a static image, so it always shows the
+default preset name.
+
 The modgui is generated from the same drawing code (`make modgui`): film
 strips for the ten sliders, the ten knobs, the four DRY/FOCUS buttons, the
 mode selector and the bypass light. Controls are above mod-ui's drag handle

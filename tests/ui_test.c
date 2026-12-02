@@ -21,12 +21,15 @@
  *   expect:PORT<op>V     check the last value the UI wrote to PORT,
  *                        op is one of < > = (=: within 1e-3)
  *   size:WxH             check the UI window size
+ *   program:BANK,PROG    select an LV2 program through the UI programs
+ *                        interface and require the face to repaint
  *
  * Copyright (C) 2026 Dataforte
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
 #include <X11/Xlib.h>
+#include <X11/Xutil.h>
 #include <X11/extensions/XTest.h>
 #include <dlfcn.h>
 #include <math.h>
@@ -56,6 +59,9 @@ typedef struct LV2UI_Descriptor {
 typedef struct { int (*idle)(LV2UI_Handle); } LV2UI_Idle_Interface;
 typedef struct { void *handle; int (*ui_resize)(void *, int, int); } LV2UI_Resize;
 typedef struct { void *handle; uint32_t (*port_index)(void *, const char *); } LV2UI_Port_Map;
+typedef struct {
+  void (*select_program)(LV2UI_Handle, uint32_t, uint32_t);
+} LV2_Programs_UI_Interface;
 
 #define MAX_SYMS 16
 static char map_sym[MAX_SYMS][32];
@@ -111,6 +117,31 @@ pump(int ms)
     XSync(dpy, False);
     usleep(10000);
   }
+}
+
+static void child_geometry(int *w, int *h);
+
+static XImage *
+grab_child(void)
+{
+  int w, h;
+  child_geometry(&w, &h);
+  return XGetImage(dpy, child, 0, 0, (unsigned)w, (unsigned)h, AllPlanes, ZPixmap);
+}
+
+static int
+img_diff(XImage *a, XImage *b)
+{
+  if (a == NULL || b == NULL)
+    return -1;
+  if (a->width != b->width || a->height != b->height)
+    return -1;
+  int n = 0;
+  for (int y = 0; y < a->height; y += 2)
+    for (int x = 0; x < a->width; x += 2)
+      if (XGetPixel(a, x, y) != XGetPixel(b, x, y))
+        ++n;
+  return n;
 }
 
 static void
@@ -243,6 +274,26 @@ main(int argc, char **argv)
       sscanf(c + 5, "%dx%d", &ew, &eh);
       snprintf(msg, sizeof msg, "UI size %dx%d (expected %dx%d)", w, h, ew, eh);
       check(w == ew && h == eh, msg);
+    } else if (!strncmp(c, "program:", 8)) {
+      unsigned bank, prog;
+      if (sscanf(c + 8, "%u,%u", &bank, &prog) == 2) {
+        const LV2_Programs_UI_Interface *p = desc->extension_data ?
+          (const LV2_Programs_UI_Interface *)desc->extension_data(
+            "http://kxstudio.sf.net/ns/lv2ext/programs#UIInterface") : NULL;
+        check(p != NULL && p->select_program != NULL, "UI programs interface");
+        if (p != NULL && p->select_program != NULL) {
+          XImage *a = grab_child();
+          p->select_program(ui, bank, prog);
+          pump(300);
+          XImage *b = grab_child();
+          const int d = img_diff(a, b);
+          snprintf(msg, sizeof msg, "program %u,%u repaints the face (%d pixels differ)",
+                   bank, prog, d);
+          check(d > 100, msg);
+          if (a) XDestroyImage(a);
+          if (b) XDestroyImage(b);
+        }
+      }
     } else if (!strncmp(c, "drag:", 5)) {
       double x, y, dy;
       int sx, sy, ex, ey;
