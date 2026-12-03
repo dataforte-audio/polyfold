@@ -137,7 +137,8 @@ test-ui: ttl
 	  resize:1008x464 size:1008x464 shot:build/ui-shots/1008x464.png \
 	  resize:630x290 shot:build/ui-shots/630x290-letterbox.png
 
-test-modgui: build/render_modgui modgui
+test-modgui: build/render_modgui modgui ttl
+	python3 tests/modgui_ports_check.py $(BUNDLE)/$(PLUG)_dsp.ttl modgui/icon.html
 	build/render_modgui --preview build/modgui-ref.png 1.6 > /dev/null
 	python3 tests/modgui_check.py modgui build build/modgui-ref.png \
 	  dry=10:0:10 sub2=0:0:10 sub1=0:0:10 fifth=0:0:10 oct1=0:0:10 oct2=0:0:10 \
